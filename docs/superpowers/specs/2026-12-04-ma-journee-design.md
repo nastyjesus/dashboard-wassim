@@ -121,18 +121,20 @@ Base « Pilotage 26/27 » (champs : `Client`, `Statut`, `Début`, `Durée mois`,
 - Échéance de contrat = `Début` + `Durée mois` ; affichée si elle tombe dans les
   45 prochains jours (orange), ou si elle est passée de moins de 15 jours (rouge).
   Lignes sans `Début` ou sans `Durée mois` ignorées pour ce calcul.
+- Lignes ignorées : `Statut` ∈ { Terminé, Config, Membre BNI, Prospect BNI,
+  Activité BNI } ou `Étape` = Perdu.
 
-Base « Suivi contrats » :
-- Fiches dont le titre commence par « BNI — commission » et qui ne sont pas
-  closes. Libellé repris tel quel (jamais « renouvellement »).
+Base « Suivi contrats » (pas de champ statut) :
+- Fiches avec `Type` = « Commission BNI ».
+- ` Facture envoyée` décochée → « à facturer » ; cochée et ` Paiement OK` vide
+  → « en attente de paiement » ; ` Paiement OK` renseigné → close, non
+  affichée.
+- Libellé : « BNI — commission <Clients> » (jamais « renouvellement »).
 
 Lien : URL de la page Notion.
 
-**À vérifier au début de l'implémentation** : identifiant de la base
-« Suivi contrats », nom de son champ de statut, et la valeur qui signifie
-« clos » ; dans « Pilotage 26/27 », les valeurs de `Statut` qui marquent une
-ligne terminée ou perdue (à exclure des relances), à lire dans la base réelle. La spec ne les fixe pas, ils ne sont pas dans le dépôt. Si on ne les
-trouve pas, la ligne BNI est retirée de la V1 plutôt que devinée.
+Identifiants, champs exacts (dont les noms qui commencent par une espace) et
+décisions : relevés le 2026-12-04, consignés dans `apps/ma-journee/README.md`.
 
 ## Interface
 

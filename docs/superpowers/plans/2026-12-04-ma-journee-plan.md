@@ -34,18 +34,12 @@ Réglages », 429 → « trop de requêtes, réessaie dans une minute », résea
 
 ---
 
-## Tâche 0 — Vérifications Notion (avant tout code Notion)
+## Tâche 0 — Vérifications Notion ✅ faite le 2026-12-04
 
-Avec le connecteur Notion :
-1. Retrouver la base « Pilotage 26/27 » et lister les valeurs du champ `Statut`.
-   Noter celles qui veulent dire terminé/perdu.
-2. Retrouver la base « Suivi contrats » : son identifiant, le nom de son champ
-   de statut, la valeur « clos ».
-3. Consigner les résultats dans `apps/ma-journee/README.md` (section
-   « Bases Notion »), et demander à Wassim de confirmer les valeurs à exclure.
-
-Si « Suivi contrats » est introuvable : retirer la ligne BNI de la V1 (noté
-dans le README), sans la deviner.
+Bases, champs et décisions d'exclusion relevés et consignés dans
+`apps/ma-journee/README.md` (section « Bases Notion »). « Suivi contrats »
+n'a pas de champ statut : les commissions BNI se filtrent sur `Type` et
+s'affichent en deux étapes (à facturer, puis en attente de paiement).
 
 ## Tâche 1 — Squelette
 
@@ -82,15 +76,18 @@ Commit : « Ma journée : utilitaires de dates Paris ».
 En-têtes : `Authorization: Bearer <jeton>`, `Notion-Version: 2022-06-28`
 (comme `workers/pilotage-notion-worker`). Pagination via `next_cursor`.
 
-Logique pure `extraireRelances(pages, maintenant, exclusStatut)` testée seule :
+Logique pure `extraireRelances(pages, maintenant)` et `extraireCommissions(pages)` testée seule :
 - `Relance` ≤ aujourd'hui → « À relancer », `alerte: "rouge"` si < aujourd'hui.
 - `RDV prévu` dans [aujourd'hui, +7 j].
 - Échéance = `ajouterMois(Début, Durée mois)` : dans [aujourd'hui, +45 j] →
   orange ; dans [−15 j, aujourd'hui[ → rouge ; `Début` ou `Durée mois` absent →
   ignoré.
-- Lignes dont le `Statut` est dans `exclusStatut` → ignorées.
-- BNI : titre commençant par « BNI — commission » et statut ≠ clos ; libellé
-  repris tel quel.
+- Lignes ignorées : `Statut` ∈ { Terminé, Config, Membre BNI, Prospect BNI,
+  Activité BNI } ou `Étape` = Perdu (listes en constantes, voir README).
+- BNI (« Suivi contrats ») : `Type` = « Commission BNI » ; ` Facture envoyée`
+  décochée → « à facturer » ; cochée et ` Paiement OK` vide → « en attente de
+  paiement » ; ` Paiement OK` renseigné → non affichée. Noms de champs avec
+  espace initiale. Libellé « BNI — commission <Clients> ».
 - Tri : rouge, puis orange, puis par date.
 
 Tests : un cas par règle, plus réponse 401 → `statut: "erreur"`.
