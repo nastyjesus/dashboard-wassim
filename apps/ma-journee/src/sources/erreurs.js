@@ -16,6 +16,13 @@ export class AccesManquant extends Error {
   }
 }
 
+/** Google a révoqué ou laissé expirer l'accès : il faut se reconnecter. */
+export class ReconnexionRequise extends Error {
+  constructor() {
+    super("reconnexion Google requise");
+  }
+}
+
 /** Appelle `url` et renvoie le JSON ; lève ErreurHttp si le statut n'est pas 2xx. */
 export async function demanderJson(fetch, url, options = {}) {
   const reponse = await fetch(url, options);
@@ -35,6 +42,7 @@ export async function demanderJson(fetch, url, options = {}) {
  */
 export function messageErreur(nomSource, e, messages = {}) {
   if (e instanceof AccesManquant) return `${nomSource} : accès non configuré → Réglages`;
+  if (e instanceof ReconnexionRequise) return `${nomSource} : reconnecte Google → Réglages`;
   if (e instanceof ErreurHttp) {
     if (messages[e.status]) return `${nomSource} : ${messages[e.status]}`;
     if (e.status === 401 || e.status === 403) return `${nomSource} : accès refusé → Réglages`;
