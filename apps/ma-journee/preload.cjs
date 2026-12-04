@@ -7,6 +7,8 @@ contextBridge.exposeInMainWorld("journee", {
   chargerTout: () => ipcRenderer.invoke("journee:chargerTout"),
   charger: (nom) => ipcRenderer.invoke("journee:charger", nom),
   ouvrir: (url) => ipcRenderer.invoke("journee:ouvrir", url),
+  ouvrirCockpit: () => ipcRenderer.invoke("journee:ouvrirCockpit"),
+  infos: () => ipcRenderer.invoke("journee:infos"),
   reglages: {
     lire: () => ipcRenderer.invoke("reglages:lire"),
     enregistrer: (saisie) => ipcRenderer.invoke("reglages:enregistrer", saisie),

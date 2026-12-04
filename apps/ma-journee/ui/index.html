@@ -3,11 +3,89 @@
 <head>
   <meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy"
-        content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:">
+        content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Ma journée</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <h1>Ma journée</h1>
-  <p>Squelette — les blocs arrivent aux tâches suivantes.</p>
+  <header class="entete">
+    <div>
+      <h1 id="date-du-jour">Ma journée</h1>
+      <p class="maj" id="maj">Chargement…</p>
+    </div>
+    <span class="badge-demo" id="badge-demo" hidden>Démo — données fictives</span>
+    <nav class="actions">
+      <button type="button" id="btn-rafraichir" title="Recharger les 4 blocs">↻ Actualiser</button>
+      <button type="button" id="btn-cockpit">Ouvrir le Cockpit</button>
+      <button type="button" id="btn-reglages" aria-label="Réglages">⚙ Réglages</button>
+    </nav>
+  </header>
+
+  <main id="vue-journee" class="grille">
+    <section class="bloc" id="bloc-agenda" data-source="agenda" aria-labelledby="titre-agenda">
+      <h2 id="titre-agenda">Agenda <span class="compteur"></span></h2>
+      <div class="corps"></div>
+    </section>
+    <section class="bloc" id="bloc-mails" data-source="mails" aria-labelledby="titre-mails">
+      <h2 id="titre-mails">Mails <span class="compteur"></span></h2>
+      <div class="corps"></div>
+    </section>
+    <section class="bloc" id="bloc-argent" data-source="argent" aria-labelledby="titre-argent">
+      <h2 id="titre-argent">Argent <span class="compteur"></span></h2>
+      <div class="corps"></div>
+    </section>
+    <section class="bloc" id="bloc-relances" data-source="relances" aria-labelledby="titre-relances">
+      <h2 id="titre-relances">Relances <span class="compteur"></span></h2>
+      <div class="corps"></div>
+    </section>
+  </main>
+
+  <main id="vue-reglages" class="reglages" hidden>
+    <h2>Réglages</h2>
+    <p class="aide">Les clés sont chiffrées par Windows sur ce PC. Un champ secret laissé vide garde la valeur déjà enregistrée.</p>
+    <p class="erreur-globale" id="reglages-erreur" hidden></p>
+
+    <fieldset>
+      <legend>Qonto</legend>
+      <label>Identifiant <input id="qontoIdentifiant" autocomplete="off" spellcheck="false"></label>
+      <label>Clé secrète <input id="qontoCle" type="password" autocomplete="off"></label>
+      <div class="ligne-test"><button type="button" data-tester="argent">Tester</button><span data-resultat="argent"></span></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Notion</legend>
+      <label>Jeton d'intégration <input id="notion" type="password" autocomplete="off"></label>
+      <label>Base « Pilotage 26/27 » <input id="basePilotage" autocomplete="off" spellcheck="false" placeholder="par défaut : celle relevée le 04/12/2026"></label>
+      <label>Base « Suivi contrats » <input id="baseSuivi" autocomplete="off" spellcheck="false" placeholder="par défaut : celle relevée le 04/12/2026"></label>
+      <div class="ligne-test"><button type="button" data-tester="relances">Tester</button><span data-resultat="relances"></span></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Google (Agenda et Gmail, lecture seule)</legend>
+      <label>ID client OAuth <input id="clientId" autocomplete="off" spellcheck="false"></label>
+      <label>Code secret du client <input id="clientSecret" type="password" autocomplete="off"></label>
+      <div class="ligne-test">
+        <button type="button" id="btn-google">Connecter Google</button>
+        <span id="etat-google"></span>
+      </div>
+      <div class="ligne-test">
+        <button type="button" data-tester="agenda">Tester l'agenda</button><span data-resultat="agenda"></span>
+        <button type="button" data-tester="mails">Tester les mails</button><span data-resultat="mails"></span>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Démarrage</legend>
+      <label class="case"><input type="checkbox" id="demarrage"> Lancer Ma journée à l'ouverture de Windows</label>
+    </fieldset>
+
+    <div class="pied-reglages">
+      <button type="button" id="btn-enregistrer" class="principal">Enregistrer</button>
+      <button type="button" id="btn-retour">Retour à ma journée</button>
+      <span id="message-enregistrement"></span>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
 </body>
 </html>

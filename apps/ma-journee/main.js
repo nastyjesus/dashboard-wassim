@@ -2,6 +2,8 @@
 // Seul endroit qui parle aux API et touche aux clés. La fenêtre n'a accès ni à
 // Node ni aux clés : contextIsolation + sandbox, pont minimal dans preload.cjs.
 import { app, BrowserWindow, ipcMain, shell, safeStorage } from "electron";
+import { writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -15,9 +17,17 @@ import * as agenda from "./src/sources/agenda.js";
 import * as mails from "./src/sources/mails.js";
 import * as argent from "./src/sources/argent.js";
 import * as relances from "./src/sources/relances.js";
+import { creerFetchDemo, creerCoffreDemo, MAINTENANT_DEMO } from "./src/demo.js";
 
 const dossier = path.dirname(fileURLToPath(import.meta.url));
 const DOSSIER_UI = pathToFileURL(path.join(dossier, "ui")).href;
+const URL_COCKPIT = "https://nastyjesus.github.io/dashboard-wassim/cockpit.html";
+const DOMAINES_EN_PLUS = ["nastyjesus.github.io"];
+
+// --demo : fausses données, heure figée. --capture=<fichier.png> : capture puis quitte.
+const DEMO = process.argv.includes("--demo");
+const CAPTURE = process.argv.find((a) => a.startsWith("--capture="))?.slice("--capture=".length);
+const autorise = (url) => urlAutorisee(url, DOMAINES_EN_PLUS);
 
 let fenetre = null;
 
@@ -37,8 +47,9 @@ app.on("window-all-closed", () => {
 });
 
 function demarrer() {
-  const donnees = app.getPath("userData");
-  const coffre = creerCoffre({
+  const donnees = DEMO ? path.join(tmpdir(), "ma-journee-demo") : app.getPath("userData");
+  const fetch = DEMO ? creerFetchDemo(path.join(dossier, "tests", "fixtures")) : globalThis.fetch;
+  const coffre = DEMO ? creerCoffreDemo() : creerCoffre({
     chemin: path.join(donnees, "cles.bin"),
     chiffrement: {
       disponible: () => safeStorage.isEncryptionAvailable(),
@@ -46,13 +57,14 @@ function demarrer() {
       dechiffrer: (octets) => safeStorage.decryptString(octets),
     },
   });
-  const jetonGoogle = creerFournisseurJeton({ coffre, fetch: globalThis.fetch });
+  const jetonGoogle = DEMO ? Object.assign(async () => "demo", { oublier() {} }) : creerFournisseurJeton({ coffre, fetch });
   const journee = creerJournee({
     sources: { agenda, mails, argent, relances },
     coffre,
     cache: creerCache({ dossier: donnees }),
-    fetch: globalThis.fetch,
+    fetch,
     jetonGoogle,
+    ...(DEMO ? { maintenant: () => MAINTENANT_DEMO } : {}),
   });
 
   enregistrerIpc({ coffre, journee, jetonGoogle });
@@ -88,10 +100,12 @@ function enregistrerIpc({ coffre, journee, jetonGoogle }) {
   gerer("journee:chargerTout", () => journee.chargerTout());
   gerer("journee:charger", (nom) => journee.charger(String(nom)));
   gerer("journee:ouvrir", async (url) => {
-    if (!urlAutorisee(url)) return false;
+    if (!autorise(url)) return false;
     await shell.openExternal(url);
     return true;
   });
+  gerer("journee:ouvrirCockpit", () => shell.openExternal(URL_COCKPIT));
+  gerer("journee:infos", () => ({ demo: DEMO, maintenant: (DEMO ? MAINTENANT_DEMO : new Date()).toISOString() }));
 
   gerer("reglages:lire", async () => {
     const demarrage = app.getLoginItemSettings().openAtLogin;
@@ -113,6 +127,7 @@ function enregistrerIpc({ coffre, journee, jetonGoogle }) {
   }));
 
   gerer("reglages:connecterGoogle", () => resultat(async () => {
+    if (DEMO) throw new Error("Indisponible en mode démo");
     await connecter({
       coffre,
       fetch: globalThis.fetch,
@@ -128,6 +143,7 @@ function enregistrerIpc({ coffre, journee, jetonGoogle }) {
   });
 
   gerer("reglages:demarrage", (actif) => {
+    if (DEMO) return false; // la démo ne touche pas au démarrage de Windows
     app.setLoginItemSettings({ openAtLogin: Boolean(actif) });
     return app.getLoginItemSettings().openAtLogin;
   });
@@ -139,7 +155,7 @@ function creerFenetre() {
     height: 800,
     minWidth: 800,
     minHeight: 600,
-    title: "Ma journée",
+    title: DEMO ? "Ma journée (démo)" : "Ma journée",
     backgroundColor: "#f7f5f0",
     webPreferences: {
       preload: path.join(dossier, "preload.cjs"),
@@ -153,10 +169,18 @@ function creerFenetre() {
   // La fenêtre ne navigue jamais ailleurs ; un lien autorisé part dans le navigateur.
   fenetre.webContents.on("will-navigate", (evenement) => evenement.preventDefault());
   fenetre.webContents.setWindowOpenHandler(({ url }) => {
-    if (urlAutorisee(url)) shell.openExternal(url);
+    if (autorise(url)) shell.openExternal(url);
     return { action: "deny" };
   });
 
-  fenetre.loadFile(path.join(dossier, "ui", "index.html"));
+  // --reglages : ouvre directement l'écran Réglages (utile pour une capture).
+  fenetre.loadFile(path.join(dossier, "ui", "index.html"), process.argv.includes("--reglages") ? { hash: "reglages" } : {});
+  if (CAPTURE) {
+    fenetre.webContents.once("did-finish-load", () => setTimeout(async () => {
+      const image = await fenetre.webContents.capturePage();
+      await writeFile(CAPTURE, image.toPNG());
+      app.quit();
+    }, 2500));
+  }
   fenetre.on("closed", () => { fenetre = null; });
 }
