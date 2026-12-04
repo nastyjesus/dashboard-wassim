@@ -1,0 +1,199 @@
+{
+  "object": "list",
+  "results": [
+    {
+      "object": "page",
+      "id": "00000000-0000-4000-8000-000000000018",
+      "url": "https://www.notion.so/00000000000040008000000000000018",
+      "archived": false,
+      "in_trash": false,
+      "properties": {
+        "Clients": {
+          "type": "title",
+          "title": [
+            {
+              "type": "text",
+              "plain_text": "Dupont Plomberie",
+              "text": {
+                "content": "Dupont Plomberie"
+              }
+            }
+          ]
+        },
+        "Type": {
+          "type": "select",
+          "select": {
+            "name": "Commission BNI"
+          }
+        },
+        "Date": {
+          "type": "date",
+          "date": {
+            "start": "2026-11-20",
+            "end": null,
+            "time_zone": null
+          }
+        },
+        "Tarif prestation": {
+          "type": "number",
+          "number": 120
+        },
+        " Facture envoyée": {
+          "type": "checkbox",
+          "checkbox": false
+        },
+        " Paiement OK": {
+          "type": "select",
+          "select": null
+        }
+      }
+    },
+    {
+      "object": "page",
+      "id": "00000000-0000-4000-8000-000000000019",
+      "url": "https://www.notion.so/00000000000040008000000000000019",
+      "archived": false,
+      "in_trash": false,
+      "properties": {
+        "Clients": {
+          "type": "title",
+          "title": [
+            {
+              "type": "text",
+              "plain_text": "Martin Conseil",
+              "text": {
+                "content": "Martin Conseil"
+              }
+            }
+          ]
+        },
+        "Type": {
+          "type": "select",
+          "select": {
+            "name": "Commission BNI"
+          }
+        },
+        "Date": {
+          "type": "date",
+          "date": {
+            "start": "2026-11-20",
+            "end": null,
+            "time_zone": null
+          }
+        },
+        "Tarif prestation": {
+          "type": "number",
+          "number": null
+        },
+        " Facture envoyée": {
+          "type": "checkbox",
+          "checkbox": true
+        },
+        " Paiement OK": {
+          "type": "select",
+          "select": null
+        }
+      }
+    },
+    {
+      "object": "page",
+      "id": "00000000-0000-4000-8000-000000000020",
+      "url": "https://www.notion.so/00000000000040008000000000000020",
+      "archived": false,
+      "in_trash": false,
+      "properties": {
+        "Clients": {
+          "type": "title",
+          "title": [
+            {
+              "type": "text",
+              "plain_text": "Payée SARL",
+              "text": {
+                "content": "Payée SARL"
+              }
+            }
+          ]
+        },
+        "Type": {
+          "type": "select",
+          "select": {
+            "name": "Commission BNI"
+          }
+        },
+        "Date": {
+          "type": "date",
+          "date": {
+            "start": "2026-11-20",
+            "end": null,
+            "time_zone": null
+          }
+        },
+        "Tarif prestation": {
+          "type": "number",
+          "number": null
+        },
+        " Facture envoyée": {
+          "type": "checkbox",
+          "checkbox": true
+        },
+        " Paiement OK": {
+          "type": "select",
+          "select": {
+            "name": "Paiement OK"
+          }
+        }
+      }
+    },
+    {
+      "object": "page",
+      "id": "00000000-0000-4000-8000-000000000021",
+      "url": "https://www.notion.so/00000000000040008000000000000021",
+      "archived": false,
+      "in_trash": false,
+      "properties": {
+        "Clients": {
+          "type": "title",
+          "title": [
+            {
+              "type": "text",
+              "plain_text": "Client SEO",
+              "text": {
+                "content": "Client SEO"
+              }
+            }
+          ]
+        },
+        "Type": {
+          "type": "select",
+          "select": {
+            "name": "SEO"
+          }
+        },
+        "Date": {
+          "type": "date",
+          "date": {
+            "start": "2026-11-20",
+            "end": null,
+            "time_zone": null
+          }
+        },
+        "Tarif prestation": {
+          "type": "number",
+          "number": null
+        },
+        " Facture envoyée": {
+          "type": "checkbox",
+          "checkbox": false
+        },
+        " Paiement OK": {
+          "type": "select",
+          "select": null
+        }
+      }
+    }
+  ],
+  "has_more": false,
+  "next_cursor": null,
+  "type": "page_or_database",
+  "page_or_database": {}
+}

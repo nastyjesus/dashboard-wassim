@@ -1,0 +1,449 @@
+{
+  "object": "list",
+  "results": [
+    {
+      "object": "page",
+      "id": "00000000-0000-4000-8000-000000000001",
+      "url": "https://www.notion.so/00000000000040008000000000000001",
+      "archived": false,
+      "in_trash": false,
+      "properties": {
+        "Client": {
+          "type": "title",
+          "title": [
+            {
+              "type": "text",
+              "plain_text": "Relance en retard",
+              "text": {
+                "content": "Relance en retard"
+              }
+            }
+          ]
+        },
+        "Statut": {
+          "type": "select",
+          "select": {
+            "name": "Signé"
+          }
+        },
+        "Étape": {
+          "type": "select",
+          "select": null
+        },
+        "Début": {
+          "type": "date",
+          "date": null
+        },
+        "Durée mois": {
+          "type": "number",
+          "number": null
+        },
+        "Relance": {
+          "type": "date",
+          "date": {
+            "start": "2026-12-01",
+            "end": null,
+            "time_zone": null
+          }
+        },
+        "RDV prévu": {
+          "type": "date",
+          "date": null
+        },
+        "Montant HT": {
+          "type": "number",
+          "number": 500
+        }
+      }
+    },
+    {
+      "object": "page",
+      "id": "00000000-0000-4000-8000-000000000002",
+      "url": "https://www.notion.so/00000000000040008000000000000002",
+      "archived": false,
+      "in_trash": false,
+      "properties": {
+        "Client": {
+          "type": "title",
+          "title": [
+            {
+              "type": "text",
+              "plain_text": "Relance aujourd'hui",
+              "text": {
+                "content": "Relance aujourd'hui"
+              }
+            }
+          ]
+        },
+        "Statut": {
+          "type": "select",
+          "select": {
+            "name": "Pipeline"
+          }
+        },
+        "Étape": {
+          "type": "select",
+          "select": null
+        },
+        "Début": {
+          "type": "date",
+          "date": null
+        },
+        "Durée mois": {
+          "type": "number",
+          "number": null
+        },
+        "Relance": {
+          "type": "date",
+          "date": {
+            "start": "2026-12-04",
+            "end": null,
+            "time_zone": null
+          }
+        },
+        "RDV prévu": {
+          "type": "date",
+          "date": null
+        },
+        "Montant HT": {
+          "type": "number",
+          "number": 500
+        }
+      }
+    },
+    {
+      "object": "page",
+      "id": "00000000-0000-4000-8000-000000000003",
+      "url": "https://www.notion.so/00000000000040008000000000000003",
+      "archived": false,
+      "in_trash": false,
+      "properties": {
+        "Client": {
+          "type": "title",
+          "title": [
+            {
+              "type": "text",
+              "plain_text": "Relance future",
+              "text": {
+                "content": "Relance future"
+              }
+            }
+          ]
+        },
+        "Statut": {
+          "type": "select",
+          "select": {
+            "name": "Signé"
+          }
+        },
+        "Étape": {
+          "type": "select",
+          "select": null
+        },
+        "Début": {
+          "type": "date",
+          "date": null
+        },
+        "Durée mois": {
+          "type": "number",
+          "number": null
+        },
+        "Relance": {
+          "type": "date",
+          "date": {
+            "start": "2026-12-10",
+            "end": null,
+            "time_zone": null
+          }
+        },
+        "RDV prévu": {
+          "type": "date",
+          "date": null
+        },
+        "Montant HT": {
+          "type": "number",
+          "number": 500
+        }
+      }
+    },
+    {
+      "object": "page",
+      "id": "00000000-0000-4000-8000-000000000004",
+      "url": "https://www.notion.so/00000000000040008000000000000004",
+      "archived": false,
+      "in_trash": false,
+      "properties": {
+        "Client": {
+          "type": "title",
+          "title": [
+            {
+              "type": "text",
+              "plain_text": "RDV proche",
+              "text": {
+                "content": "RDV proche"
+              }
+            }
+          ]
+        },
+        "Statut": {
+          "type": "select",
+          "select": {
+            "name": "Pipeline"
+          }
+        },
+        "Étape": {
+          "type": "select",
+          "select": null
+        },
+        "Début": {
+          "type": "date",
+          "date": null
+        },
+        "Durée mois": {
+          "type": "number",
+          "number": null
+        },
+        "Relance": {
+          "type": "date",
+          "date": null
+        },
+        "RDV prévu": {
+          "type": "date",
+          "date": {
+            "start": "2026-12-09T14:00:00.000+01:00",
+            "end": null,
+            "time_zone": null
+          }
+        },
+        "Montant HT": {
+          "type": "number",
+          "number": 500
+        }
+      }
+    },
+    {
+      "object": "page",
+      "id": "00000000-0000-4000-8000-000000000005",
+      "url": "https://www.notion.so/00000000000040008000000000000005",
+      "archived": false,
+      "in_trash": false,
+      "properties": {
+        "Client": {
+          "type": "title",
+          "title": [
+            {
+              "type": "text",
+              "plain_text": "RDV lointain",
+              "text": {
+                "content": "RDV lointain"
+              }
+            }
+          ]
+        },
+        "Statut": {
+          "type": "select",
+          "select": {
+            "name": "Signé"
+          }
+        },
+        "Étape": {
+          "type": "select",
+          "select": null
+        },
+        "Début": {
+          "type": "date",
+          "date": null
+        },
+        "Durée mois": {
+          "type": "number",
+          "number": null
+        },
+        "Relance": {
+          "type": "date",
+          "date": null
+        },
+        "RDV prévu": {
+          "type": "date",
+          "date": {
+            "start": "2026-12-20",
+            "end": null,
+            "time_zone": null
+          }
+        },
+        "Montant HT": {
+          "type": "number",
+          "number": 500
+        }
+      }
+    },
+    {
+      "object": "page",
+      "id": "00000000-0000-4000-8000-000000000006",
+      "url": "https://www.notion.so/00000000000040008000000000000006",
+      "archived": false,
+      "in_trash": false,
+      "properties": {
+        "Client": {
+          "type": "title",
+          "title": [
+            {
+              "type": "text",
+              "plain_text": "Échéance proche",
+              "text": {
+                "content": "Échéance proche"
+              }
+            }
+          ]
+        },
+        "Statut": {
+          "type": "select",
+          "select": {
+            "name": "Signé"
+          }
+        },
+        "Étape": {
+          "type": "select",
+          "select": null
+        },
+        "Début": {
+          "type": "date",
+          "date": {
+            "start": "2026-01-15",
+            "end": null,
+            "time_zone": null
+          }
+        },
+        "Durée mois": {
+          "type": "number",
+          "number": 12
+        },
+        "Relance": {
+          "type": "date",
+          "date": null
+        },
+        "RDV prévu": {
+          "type": "date",
+          "date": null
+        },
+        "Montant HT": {
+          "type": "number",
+          "number": 500
+        }
+      }
+    },
+    {
+      "object": "page",
+      "id": "00000000-0000-4000-8000-000000000007",
+      "url": "https://www.notion.so/00000000000040008000000000000007",
+      "archived": false,
+      "in_trash": false,
+      "properties": {
+        "Client": {
+          "type": "title",
+          "title": [
+            {
+              "type": "text",
+              "plain_text": "Échéance lointaine",
+              "text": {
+                "content": "Échéance lointaine"
+              }
+            }
+          ]
+        },
+        "Statut": {
+          "type": "select",
+          "select": {
+            "name": "Signé"
+          }
+        },
+        "Étape": {
+          "type": "select",
+          "select": null
+        },
+        "Début": {
+          "type": "date",
+          "date": {
+            "start": "2026-06-01",
+            "end": null,
+            "time_zone": null
+          }
+        },
+        "Durée mois": {
+          "type": "number",
+          "number": 12
+        },
+        "Relance": {
+          "type": "date",
+          "date": null
+        },
+        "RDV prévu": {
+          "type": "date",
+          "date": null
+        },
+        "Montant HT": {
+          "type": "number",
+          "number": 500
+        }
+      }
+    },
+    {
+      "object": "page",
+      "id": "00000000-0000-4000-8000-000000000008",
+      "url": "https://www.notion.so/00000000000040008000000000000008",
+      "archived": false,
+      "in_trash": false,
+      "properties": {
+        "Client": {
+          "type": "title",
+          "title": [
+            {
+              "type": "text",
+              "plain_text": "Échéance passée",
+              "text": {
+                "content": "Échéance passée"
+              }
+            }
+          ]
+        },
+        "Statut": {
+          "type": "select",
+          "select": {
+            "name": "Signé"
+          }
+        },
+        "Étape": {
+          "type": "select",
+          "select": null
+        },
+        "Début": {
+          "type": "date",
+          "date": {
+            "start": "2025-11-25",
+            "end": null,
+            "time_zone": null
+          }
+        },
+        "Durée mois": {
+          "type": "number",
+          "number": 12
+        },
+        "Relance": {
+          "type": "date",
+          "date": null
+        },
+        "RDV prévu": {
+          "type": "date",
+          "date": null
+        },
+        "Montant HT": {
+          "type": "number",
+          "number": 500
+        }
+      }
+    }
+  ],
+  "has_more": true,
+  "next_cursor": "curseur-page-2",
+  "type": "page_or_database",
+  "page_or_database": {}
+}
