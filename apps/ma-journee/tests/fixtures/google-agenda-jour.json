@@ -1,0 +1,60 @@
+{
+  "kind": "calendar#events",
+  "summary": "agenda-test@example.com",
+  "timeZone": "Europe/Paris",
+  "items": [
+    {
+      "kind": "calendar#event",
+      "id": "evt-anniv",
+      "status": "confirmed",
+      "htmlLink": "https://www.google.com/calendar/event?eid=ZXZ0LWFubml2",
+      "summary": "Anniversaire Léa",
+      "start": { "date": "2026-12-04" },
+      "end": { "date": "2026-12-05" }
+    },
+    {
+      "kind": "calendar#event",
+      "id": "evt-bni",
+      "status": "confirmed",
+      "htmlLink": "https://www.google.com/calendar/event?eid=ZXZ0LWJuaQ",
+      "summary": "BNI Bruz Envol",
+      "location": "Bruz",
+      "start": { "dateTime": "2026-12-04T07:00:00+01:00", "timeZone": "Europe/Paris" },
+      "end": { "dateTime": "2026-12-04T08:30:00+01:00", "timeZone": "Europe/Paris" }
+    },
+    {
+      "kind": "calendar#event",
+      "id": "evt-webinaire",
+      "status": "confirmed",
+      "htmlLink": "https://www.google.com/calendar/event?eid=ZXZ0LXdlYmluYWlyZQ",
+      "summary": "Webinaire refusé",
+      "start": { "dateTime": "2026-12-04T11:00:00+01:00" },
+      "end": { "dateTime": "2026-12-04T12:00:00+01:00" },
+      "attendees": [
+        { "email": "agenda-test@example.com", "self": true, "responseStatus": "declined" },
+        { "email": "organisateur@example.com", "organizer": true, "responseStatus": "accepted" }
+      ]
+    },
+    {
+      "kind": "calendar#event",
+      "id": "evt-dupont",
+      "status": "confirmed",
+      "htmlLink": "https://www.google.com/calendar/event?eid=ZXZ0LWR1cG9udA",
+      "summary": "RDV Dupont Plomberie",
+      "location": "12 rue de Rennes, 35000 Rennes",
+      "start": { "dateTime": "2026-12-04T13:00:00Z" },
+      "end": { "dateTime": "2026-12-04T14:00:00Z" },
+      "attendees": [
+        { "email": "agenda-test@example.com", "self": true, "responseStatus": "accepted" }
+      ]
+    },
+    {
+      "kind": "calendar#event",
+      "id": "evt-sans-titre",
+      "status": "confirmed",
+      "htmlLink": "https://www.google.com/calendar/event?eid=ZXZ0LXNhbnMtdGl0cmU",
+      "start": { "dateTime": "2026-12-04T17:00:00+01:00" },
+      "end": { "dateTime": "2026-12-04T17:30:00+01:00" }
+    }
+  ]
+}

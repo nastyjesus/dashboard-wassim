@@ -1,0 +1,16 @@
+{
+  "kind": "calendar#events",
+  "summary": "agenda-test@example.com",
+  "timeZone": "Europe/Paris",
+  "items": [
+    {
+      "kind": "calendar#event",
+      "id": "evt-martin",
+      "status": "confirmed",
+      "htmlLink": "https://www.google.com/calendar/event?eid=ZXZ0LW1hcnRpbg",
+      "summary": "Point client Martin",
+      "start": { "dateTime": "2026-12-05T09:30:00+01:00" },
+      "end": { "dateTime": "2026-12-05T10:00:00+01:00" }
+    }
+  ]
+}
