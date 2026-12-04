@@ -1,0 +1,72 @@
+{
+  "transactions": [
+    {
+      "id": "tx-1",
+      "transaction_id": "entreprise-test-tx-1",
+      "amount": 1200,
+      "amount_cents": 120000,
+      "currency": "EUR",
+      "side": "credit",
+      "status": "completed",
+      "operation_type": "income",
+      "label": "DUPONT PLOMBERIE SARL",
+      "clean_counterparty_name": "Dupont Plomberie",
+      "settled_at": "2026-12-03T10:00:00.000Z",
+      "emitted_at": "2026-12-03T10:00:00.000Z",
+      "bank_account_id": "compte-principal"
+    },
+    {
+      "id": "tx-2",
+      "transaction_id": "entreprise-test-tx-2",
+      "amount": 500,
+      "amount_cents": 50000,
+      "currency": "EUR",
+      "side": "credit",
+      "status": "completed",
+      "operation_type": "income",
+      "label": "VIR MARTIN CONSEIL",
+      "clean_counterparty_name": null,
+      "settled_at": "2026-12-02T09:00:00.000Z",
+      "emitted_at": "2026-12-02T09:00:00.000Z",
+      "bank_account_id": "compte-principal"
+    },
+    {
+      "id": "tx-3",
+      "transaction_id": "entreprise-test-tx-3",
+      "amount": 300,
+      "amount_cents": 30000,
+      "currency": "EUR",
+      "side": "credit",
+      "status": "completed",
+      "operation_type": "income",
+      "label": "Client Hors Facture",
+      "clean_counterparty_name": null,
+      "settled_at": "2026-11-30T23:30:00.000Z",
+      "emitted_at": "2026-11-30T23:30:00.000Z",
+      "bank_account_id": "compte-principal"
+    },
+    {
+      "id": "tx-4",
+      "transaction_id": "entreprise-test-tx-4",
+      "amount": 250,
+      "amount_cents": 25000,
+      "currency": "EUR",
+      "side": "credit",
+      "status": "completed",
+      "operation_type": "income",
+      "label": "Ancien Client",
+      "clean_counterparty_name": null,
+      "settled_at": "2026-11-26T10:00:00.000Z",
+      "emitted_at": "2026-11-26T10:00:00.000Z",
+      "bank_account_id": "compte-principal"
+    }
+  ],
+  "meta": {
+    "current_page": 1,
+    "next_page": 2,
+    "prev_page": null,
+    "total_pages": 2,
+    "total_count": 7,
+    "per_page": 100
+  }
+}

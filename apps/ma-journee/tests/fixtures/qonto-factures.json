@@ -1,0 +1,133 @@
+{
+  "client_invoices": [
+    {
+      "id": "f1",
+      "number": "F-2026-00101",
+      "status": "unpaid",
+      "issue_date": "2026-11-20",
+      "due_date": "2026-12-20",
+      "total_amount": {
+        "value": "1200.00",
+        "currency": "EUR"
+      },
+      "total_amount_cents": 120000,
+      "currency": "EUR",
+      "paid_at": null,
+      "invoice_url": "https://pay.qonto.com/invoices/f1",
+      "client": {
+        "id": "cl-Dupont Plomberie",
+        "type": "company",
+        "name": "Dupont Plomberie"
+      }
+    },
+    {
+      "id": "f2",
+      "number": "F-2026-00102",
+      "status": "unpaid",
+      "issue_date": "2026-10-15",
+      "due_date": "2026-10-30",
+      "total_amount": {
+        "value": "600.00",
+        "currency": "EUR"
+      },
+      "total_amount_cents": 60000,
+      "currency": "EUR",
+      "paid_at": null,
+      "invoice_url": "https://pay.qonto.com/invoices/f2",
+      "client": {
+        "id": "cl-Martin Conseil",
+        "type": "company",
+        "name": "Martin Conseil"
+      }
+    },
+    {
+      "id": "f3",
+      "number": "F-2026-00103",
+      "status": "unpaid",
+      "issue_date": "2026-11-15",
+      "due_date": "2026-12-15",
+      "total_amount": {
+        "value": "800.00",
+        "currency": "EUR"
+      },
+      "total_amount_cents": 80000,
+      "currency": "EUR",
+      "paid_at": null,
+      "invoice_url": "https://pay.qonto.com/invoices/f3",
+      "client": {
+        "id": "cl-Société Bernard",
+        "type": "company",
+        "name": "Société Bernard"
+      }
+    },
+    {
+      "id": "f4",
+      "number": "F-2026-00104",
+      "status": "unpaid",
+      "issue_date": "2026-10-01",
+      "due_date": "2026-10-31",
+      "total_amount": {
+        "value": "300.00",
+        "currency": "EUR"
+      },
+      "total_amount_cents": 30000,
+      "currency": "EUR",
+      "paid_at": null,
+      "invoice_url": "https://pay.qonto.com/invoices/f4",
+      "client": {
+        "id": "cl-Lefèvre",
+        "type": "individual",
+        "first_name": "Élodie",
+        "last_name": "Lefèvre"
+      }
+    },
+    {
+      "id": "f5",
+      "number": "F-2026-00105",
+      "status": "unpaid",
+      "issue_date": "2026-11-01",
+      "due_date": "2026-11-15",
+      "total_amount": {
+        "value": "100.00",
+        "currency": "EUR"
+      },
+      "total_amount_cents": 10000,
+      "currency": "EUR",
+      "paid_at": null,
+      "invoice_url": "https://pay.qonto.com/invoices/f5",
+      "client": {
+        "id": "cl-Duo SAS",
+        "type": "company",
+        "name": "Duo SAS"
+      }
+    },
+    {
+      "id": "f6",
+      "number": "F-2026-00106",
+      "status": "unpaid",
+      "issue_date": "2026-11-15",
+      "due_date": "2026-11-30",
+      "total_amount": {
+        "value": "100.00",
+        "currency": "EUR"
+      },
+      "total_amount_cents": 10000,
+      "currency": "EUR",
+      "paid_at": null,
+      "invoice_url": "https://pay.qonto.com/invoices/f6",
+      "client": {
+        "id": "cl-Duo SAS",
+        "type": "company",
+        "name": "Duo SAS"
+      }
+    }
+  ],
+  "meta": {
+    "current_page": 1,
+    "next_page": null,
+    "previous_page": null,
+    "total_pages": 1,
+    "total_count": 6,
+    "per_page": 100
+  }
+}

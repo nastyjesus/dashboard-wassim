@@ -1,0 +1,57 @@
+{
+  "transactions": [
+    {
+      "id": "tx-5",
+      "transaction_id": "entreprise-test-tx-5",
+      "amount": 100,
+      "amount_cents": 10000,
+      "currency": "EUR",
+      "side": "credit",
+      "status": "completed",
+      "operation_type": "income",
+      "label": "DUO SAS",
+      "clean_counterparty_name": null,
+      "settled_at": "2026-11-20T10:00:00.000Z",
+      "emitted_at": "2026-11-20T10:00:00.000Z",
+      "bank_account_id": "compte-principal"
+    },
+    {
+      "id": "tx-6",
+      "transaction_id": "entreprise-test-tx-6",
+      "amount": 800,
+      "amount_cents": 80000,
+      "currency": "EUR",
+      "side": "credit",
+      "status": "completed",
+      "operation_type": "income",
+      "label": "SOCIETE BERNARD",
+      "clean_counterparty_name": null,
+      "settled_at": "2026-11-10T10:00:00.000Z",
+      "emitted_at": "2026-11-10T10:00:00.000Z",
+      "bank_account_id": "compte-principal"
+    },
+    {
+      "id": "tx-7",
+      "transaction_id": "entreprise-test-tx-7",
+      "amount": 300,
+      "amount_cents": 30000,
+      "currency": "EUR",
+      "side": "credit",
+      "status": "completed",
+      "operation_type": "income",
+      "label": "VIR ELODIE LEFEVRE",
+      "clean_counterparty_name": null,
+      "settled_at": "2026-10-10T10:00:00.000Z",
+      "emitted_at": "2026-10-10T10:00:00.000Z",
+      "bank_account_id": "compte-principal"
+    }
+  ],
+  "meta": {
+    "current_page": 2,
+    "next_page": null,
+    "prev_page": 1,
+    "total_pages": 2,
+    "total_count": 7,
+    "per_page": 100
+  }
+}

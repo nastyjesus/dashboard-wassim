@@ -1,0 +1,45 @@
+{
+  "organization": {
+    "id": "org-test",
+    "name": "Entreprise Test",
+    "slug": "entreprise-test",
+    "bank_accounts": [
+      {
+        "id": "compte-principal",
+        "slug": "principal",
+        "iban": "FR7600000000000000000000001",
+        "name": "Compte principal",
+        "currency": "EUR",
+        "balance": 1000,
+        "balance_cents": 100000,
+        "status": "active",
+        "main": true,
+        "is_external_account": false
+      },
+      {
+        "id": "compte-ferme",
+        "slug": "ferme",
+        "iban": "FR7600000000000000000000002",
+        "name": "Ancien compte",
+        "currency": "EUR",
+        "balance": 0,
+        "balance_cents": 0,
+        "status": "closed",
+        "main": false,
+        "is_external_account": false
+      },
+      {
+        "id": "compte-externe",
+        "slug": "externe",
+        "iban": "FR7600000000000000000000003",
+        "name": "Banque externe",
+        "currency": "EUR",
+        "balance": 0,
+        "balance_cents": 0,
+        "status": "active",
+        "main": false,
+        "is_external_account": true
+      }
+    ]
+  }
+}
