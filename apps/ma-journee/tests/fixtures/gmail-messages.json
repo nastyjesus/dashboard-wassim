@@ -1,0 +1,57 @@
+{
+  "m1": {
+    "id": "m1",
+    "threadId": "t1",
+    "labelIds": ["UNREAD", "INBOX", "CATEGORY_PERSONAL"],
+    "internalDate": "1796370900000",
+    "payload": {
+      "mimeType": "multipart/alternative",
+      "headers": [
+        { "name": "From", "value": "\"Jean Dupont\" <jean@dupont-plomberie.example>" },
+        { "name": "Subject", "value": "Devis pour le site" },
+        { "name": "Date", "value": "Fri, 4 Dec 2026 08:55:00 +0100" }
+      ]
+    }
+  },
+  "m2": {
+    "id": "m2",
+    "threadId": "t2",
+    "labelIds": ["UNREAD", "INBOX", "CATEGORY_PERSONAL"],
+    "internalDate": "1796360400000",
+    "payload": {
+      "mimeType": "text/plain",
+      "headers": [
+        { "name": "From", "value": "=?UTF-8?Q?=C3=89lodie_Lef=C3=A8vre?= <elodie@example.com>" },
+        { "name": "Subject", "value": "=?UTF-8?B?UsOpdW5pb24gQk5JIGRlIHZlbmRyZWRp?=" },
+        { "name": "Date", "value": "Fri, 4 Dec 2026 06:00:00 +0100" }
+      ]
+    }
+  },
+  "m3": {
+    "id": "m3",
+    "threadId": "t3",
+    "labelIds": ["UNREAD", "INBOX", "CATEGORY_PERSONAL"],
+    "internalDate": "1796292000000",
+    "payload": {
+      "mimeType": "text/plain",
+      "headers": [
+        { "name": "From", "value": "factures@fournisseur.example" },
+        { "name": "Subject", "value": "=?iso-8859-1?Q?Facture_d=E9cembre?=" },
+        { "name": "Date", "value": "Thu, 3 Dec 2026 11:00:00 +0100" }
+      ]
+    }
+  },
+  "m4": {
+    "id": "m4",
+    "threadId": "t4",
+    "labelIds": ["UNREAD", "INBOX", "CATEGORY_PERSONAL"],
+    "internalDate": "1796119200000",
+    "payload": {
+      "mimeType": "text/plain",
+      "headers": [
+        { "name": "From", "value": "<sans-nom@example.com>" },
+        { "name": "Date", "value": "Tue, 1 Dec 2026 11:00:00 +0100" }
+      ]
+    }
+  }
+}
