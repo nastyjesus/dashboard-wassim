@@ -1407,7 +1407,7 @@
   "mot_cle_obligatoire": true,
   "raffiner": [
    [
-    "paie|payroll|\brh\b|ressources humaines|gestion sociale|social",
+    "paie|payroll|\\brh\\b|ressources humaines|gestion sociale|social",
     "Paie / RH externalisees"
    ]
   ],
@@ -1419,5 +1419,172 @@
    "administration du personnel"
   ],
   "note": "Vague 8 (24/11/2026). Experts-comptables (69.20Z) exclus : place prise."
+ },
+ "maitre-oeuvre": {
+  "libelle": "Maitre d'oeuvre",
+  "naf": [
+   "71.12B",
+   "71.11Z",
+   "41.20A",
+   "74.90B"
+  ],
+  "mots_activite": [
+   "maitrise d oeuvre",
+   "maitre d oeuvre",
+   "suivi de chantier",
+   "conception de plans"
+  ],
+  "note": "Vague 9 (06/12/2026). Code NAF fourre-tout : preuve par le nom, le BODACC ou le site. Pas de mot-cle obligatoire : l'exclusion SIRENE est globale (par SIRET) et ecarterait les autres metiers du meme NAF ; la preuve est exigee par prospect.vague9s."
+ },
+ "cybersecurite": {
+  "libelle": "Cybersecurite",
+  "naf": [
+   "62.02A",
+   "62.02B",
+   "62.09Z",
+   "62.01Z",
+   "80.20Z"
+  ],
+  "mots_activite": [
+   "cybersecurite",
+   "securite informatique",
+   "securite des systemes d information",
+   "audit de securite",
+   "test d intrusion"
+  ],
+  "note": "Vague 9 (06/12/2026). Preuve exigee (nom, BODACC, site) : les ESN generalistes ne suffisent pas. Pas de mot-cle obligatoire : l'exclusion SIRENE est globale (par SIRET) et ecarterait les autres metiers du meme NAF ; la preuve est exigee par prospect.vague9s."
+ },
+ "conciergerie-entreprise": {
+  "libelle": "Conciergerie d'entreprise",
+  "naf": [
+   "96.09Z",
+   "82.99Z",
+   "81.10Z",
+   "88.99B"
+  ],
+  "mots_activite": [
+   "conciergerie d entreprise",
+   "services aux salaries",
+   "conciergerie"
+  ],
+  "mots_exclus_activite": [
+   "location saisonniere",
+   "courte duree",
+   "airbnb"
+  ],
+  "note": "Vague 9 (06/12/2026). Distinct de la conciergerie Airbnb (cle conciergerie). Pas de mot-cle obligatoire : l'exclusion SIRENE est globale (par SIRET) et ecarterait les autres metiers du meme NAF ; la preuve est exigee par prospect.vague9s."
+ },
+ "daf-externalise": {
+  "libelle": "DAF externalise / temps partage",
+  "naf": [
+   "70.22Z",
+   "70.21Z",
+   "74.90B"
+  ],
+  "mots_activite": [
+   "direction financiere",
+   "directeur financier",
+   "daf a temps partage",
+   "daf externalise",
+   "controle de gestion"
+  ],
+  "note": "Vague 9 (06/12/2026). Experts-comptables (69.20Z) exclus : metier deja tenu dans le Groupe. Pas de mot-cle obligatoire : l'exclusion SIRENE est globale (par SIRET) et ecarterait les autres metiers du meme NAF ; la preuve est exigee par prospect.vague9s."
+ },
+ "avocat-fiscaliste": {
+  "libelle": "Avocat fiscaliste",
+  "naf": [
+   "69.10Z"
+  ],
+  "raffiner": [
+   [
+    "notai|notarial",
+    "__exclure__"
+   ],
+   [
+    "huissier|commissaire de justice",
+    "__exclure__"
+   ],
+   [
+    "avocat|barreau|aarpi|selarl|scp",
+    "Avocat"
+   ]
+  ],
+  "mots_activite": [
+   "avocat",
+   "droit fiscal",
+   "fiscalite"
+  ],
+  "note": "Vague 9 (06/12/2026). Preuve : certificat de specialisation droit fiscal (annuaire national des avocats, CNB, data.gouv)."
+ },
+ "negociateur-entreprise": {
+  "libelle": "Negociateur fonds de commerce / immobilier d'entreprise",
+  "naf": [
+   "68.31Z"
+  ],
+  "mots_activite": [
+   "fonds de commerce",
+   "cession de fonds",
+   "cession d entreprise",
+   "immobilier d entreprise",
+   "immobilier commercial",
+   "locaux commerciaux",
+   "bail commercial"
+  ],
+  "note": "Vague 9 (06/12/2026). Fusion de negociateur-fonds-commerce et immobilier-commercial : preuve exigee, la carte T ne suffit pas."
+ },
+ "location-materiel": {
+  "libelle": "Location de materiel BTP",
+  "naf": [
+   "77.32Z",
+   "77.39Z"
+  ],
+  "mots_activite": [
+   "location de materiel",
+   "location d engins",
+   "location de nacelles",
+   "materiel de chantier"
+  ],
+  "note": "Vague 9 (06/12/2026). Agences des groupes nationaux (Kiloutou, Loxam...) : succursales GE/ETI exclues."
+ },
+ "banque-pro": {
+  "libelle": "Banque (marche des professionnels)",
+  "naf": [
+   "64.19Z"
+  ],
+  "mots_activite": [
+   "banque",
+   "credit"
+  ],
+  "note": "Vague 9 (06/12/2026). Toutes les agences sont des etablissements de groupes : gardees avec alerte, l'interlocuteur est le conseiller pro de l'agence."
+ },
+ "demenageur": {
+  "libelle": "Demenageur",
+  "naf": [
+   "49.42Z"
+  ],
+  "mots_activite": [
+   "demenagement",
+   "garde meuble",
+   "transfert d entreprise"
+  ]
+ },
+ "securite-incendie": {
+  "libelle": "Securite incendie",
+  "naf": [
+   "43.29B",
+   "33.12Z",
+   "46.69B",
+   "80.20Z",
+   "43.21A",
+   "71.20B"
+  ],
+  "mots_activite": [
+   "securite incendie",
+   "extincteur",
+   "desenfumage",
+   "systeme de securite incendie",
+   "protection incendie"
+  ],
+  "note": "Vague 9 (06/12/2026). Codes NAF fourre-tout : preuve par le nom, le BODACC ou le site. Pas de mot-cle obligatoire : l'exclusion SIRENE est globale (par SIRET) et ecarterait les autres metiers du meme NAF ; la preuve est exigee par prospect.vague9s."
  }
 }
