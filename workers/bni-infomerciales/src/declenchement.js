@@ -10,6 +10,15 @@
 
 const ZONE_PARIS = 'Europe/Paris';
 
+// Pause (vacances) : KV « pause » = { debut, fin } (dates ISO). Entre les deux,
+// aucun rappel, aucune notification conférence et aucun passage du deck.
+export async function enPause(env, date) {
+  const pause = await env.KV.get('pause', 'json');
+  if (!pause?.debut || !pause?.fin) return false;
+  const t = date.getTime();
+  return t >= new Date(pause.debut).getTime() && t < new Date(pause.fin).getTime();
+}
+
 // Créneaux à l'heure de Paris (jour en-US court). Le passage est lancé au
 // premier appel qui tombe dans [heure:minute, + FENETRE].
 const PASSAGES = [
@@ -79,6 +88,8 @@ export async function declencherSiDu(env, date) {
   try {
     const passage = passageDu(date);
     if (!passage || !env.GH_DISPATCH_TOKEN) return null;
+    // vacances : plus de passage du deck ; le nettoyage du samedi continue
+    if (passage.workflow !== 'nettoyage' && await enPause(env, date)) return null;
     const cle = `declenche:${passage.creneau}`;
     if (await env.KV.get(cle)) return null;
     let res;

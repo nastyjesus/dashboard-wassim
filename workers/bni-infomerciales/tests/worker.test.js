@@ -488,6 +488,20 @@ describe('admin et job', () => {
     expect(entree.passages[0]).toMatchObject({ ok: true, source: 'job', creneau: '2026-11-25 mercredi soir', mis_a_jour: 1 });
   });
 
+  it('pause vacances : aucun rappel ni notification entre debut et fin, puis reprise', async () => {
+    const { body: p } = await appel('/api/admin/pause', { methode: 'PUT', admin: ADMIN, corps: { debut: '2026-11-15T00:00:00Z', fin: '2026-11-20T00:00:00Z' } });
+    expect(p.pause).toEqual({ debut: '2026-11-15T00:00:00.000Z', fin: '2026-11-20T00:00:00.000Z' });
+    const { body } = await appel(`/api/admin/rappels?type=lundi&maintenant=2026-11-16T08:00:00Z`, { admin: ADMIN });
+    expect(body).toEqual({ type: 'lundi', recap: { pause: true }, mails: [] });
+    const { body: notif } = await appel(`/api/admin/conference/notifications?maintenant=2026-11-16T08:00:00Z`, { admin: ADMIN });
+    expect(notif.mails).toEqual([]);
+    expect((await appel('/api/admin/etat', { admin: ADMIN })).body.pause).toMatchObject({ fin: '2026-11-20T00:00:00.000Z' });
+    expect((await appel('/api/admin/pause', { methode: 'PUT', admin: ADMIN, corps: { debut: 'x', fin: 'y' } })).res.status).toBe(400);
+    await appel('/api/admin/pause', { methode: 'PUT', admin: ADMIN, corps: { debut: null, fin: null } });
+    const { body: apres } = await appel(`/api/admin/rappels?type=lundi&maintenant=2026-11-16T08:00:00Z`, { admin: ADMIN });
+    expect(apres.recap?.pause).toBeUndefined();
+  });
+
   it('explique quand le bouton n\'est pas configuré', async () => {
     const { res } = await appel('/api/admin/appliquer', { methode: 'POST', admin: ADMIN });
     expect(res.status).toBe(501);

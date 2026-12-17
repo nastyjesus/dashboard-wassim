@@ -22,7 +22,7 @@
 //   reseaux_responsables, reseaux:<vendredi>, reseaux_morceau:*
 //                    contenus réseaux sociaux de la semaine (voir reseaux.js)
 
-import { lancerWorkflow, declencherSiDu } from './declenchement.js';
+import { lancerWorkflow, declencherSiDu, enPause } from './declenchement.js';
 import PAGE_MEMBRE from './membre.html';
 import PAGE_ADMIN from './admin.html';
 import PAGE_ADDIN from './addin.html';
@@ -223,6 +223,7 @@ async function etatAdmin(env, origine, maintenant = new Date()) {
     passages_job: (await lire(env, 'passages', [])).filter((x) => x.source === 'job').slice(0, 2),
     dernier_nettoyage: dernierNettoyage,
     declenchements: (await lire(env, 'declenchements', [])).slice(0, 5),
+    pause: await lire(env, 'pause', null),
     conference: await etatConference(env, origine, maintenant),
     reseaux: await etatReseaux(env, origine, maintenant),
   };
@@ -490,8 +491,23 @@ async function routesAdmin(request, env, url) {
     await env.KV.put('emails', JSON.stringify(propres));
     return json({ ok: true, nombre: Object.keys(propres).length });
   }
+  if (p === '/api/admin/pause' && m === 'PUT') {
+    const corps = await corpsJson();
+    if (!corps) return erreur('Requête illisible.');
+    if (corps.debut === null || corps.fin === null) {
+      await env.KV.delete('pause');
+      return json({ ok: true, pause: null });
+    }
+    const debut = new Date(corps.debut);
+    const fin = new Date(corps.fin);
+    if (Number.isNaN(debut.getTime()) || Number.isNaN(fin.getTime()) || fin <= debut) return erreur('debut et fin (dates ISO, fin après debut) requis.');
+    const pause = { debut: debut.toISOString(), fin: fin.toISOString() };
+    await env.KV.put('pause', JSON.stringify(pause));
+    return json({ ok: true, pause });
+  }
   if (p === '/api/admin/rappels' && m === 'GET') {
     const type = url.searchParams.get('type');
+    if (await enPause(env, maintenant)) return json({ type, recap: { pause: true }, mails: [] });
     if (['secretaire_vendredi', 'secretaire_lundi', 'conferencier_mercredi'].includes(type)) {
       return json(await listeRappelsConference(env, url.origin, type, maintenant));
     }
@@ -526,6 +542,7 @@ async function routesAdmin(request, env, url) {
     // pour lancer à temps le passage du deck dû (src/declenchement.js).
     // Heure réelle ; un essai daté (?maintenant=) ne lance jamais rien.
     if (!url.searchParams.has('maintenant')) await declencherSiDu(env, new Date());
+    if (await enPause(env, maintenant)) return json({ mails: [], sans_email: [], pause: true });
     return json(await notificationsAEnvoyer(env, url.origin, maintenant));
   }
   if (p === '/api/admin/conference/notifications' && m === 'POST') {

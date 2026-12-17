@@ -93,6 +93,16 @@ describe('declencherSiDu', () => {
     expect(appels[0].corps.inputs).toEqual({ mode: 'auto' });
   });
 
+  it('pause vacances : plus de passage du deck, mais le nettoyage du samedi continue', async () => {
+    await env.KV.put('pause', JSON.stringify({ debut: '2026-12-01T00:00:00Z', fin: '2026-12-10T00:00:00Z' }));
+    expect(await declencherSiDu(env, new Date('2026-12-02T18:05:00Z'))).toBeNull();
+    expect(await declencherSiDu(env, new Date('2026-12-03T11:05:00Z'))).toBeNull();
+    expect(appels).toHaveLength(0);
+    await declencherSiDu(env, new Date('2026-12-05T06:05:00Z'));
+    expect(appels).toHaveLength(1);
+    expect(appels[0].url).toContain('/workflows/nettoyage.yml/dispatches');
+  });
+
   it('ne fait rien hors créneau ni sans jeton', async () => {
     expect(await declencherSiDu(env, new Date('2026-12-02T17:05:00Z'))).toBeNull();
     delete env.GH_DISPATCH_TOKEN;
