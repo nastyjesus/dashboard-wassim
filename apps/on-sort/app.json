@@ -2,9 +2,11 @@
   "expo": {
     "name": "Papa Parfait",
     "slug": "papa-parfait",
+    "description": "Le QG des papas : les meilleures sorties pour tes enfants, autour de toi, météo comprise.",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
+    "scheme": "papaparfait",
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true,
@@ -13,18 +15,31 @@
     "android": {
       "package": "com.papaparfait.app",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#ECE6DA",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
-      }
+      },
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.VIBRATE",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
       "expo-font",
-      "expo-splash-screen",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#ECE6DA",
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200
+        }
+      ],
       "expo-web-browser",
       [
         "expo-location",
