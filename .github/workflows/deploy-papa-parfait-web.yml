@@ -4,9 +4,12 @@ on:
   workflow_dispatch:
     inputs:
       ref:
-        description: "Branch/ref to deploy from"
+        # Vide = la branche choisie dans « Use workflow from ». L'ancien défaut
+        # « main » redéployait en prod un main en retard sur la branche de
+        # travail : un clic manuel faisait reculer la PWA.
+        description: "Branch/ref to deploy from (vide = branche sélectionnée)"
         type: string
-        default: main
+        default: ""
   # Déploiement automatique quand l'app ou le worker web change sur la branche
   # de travail (la session distante n'a pas le droit de dispatch manuel).
   push:
@@ -15,6 +18,13 @@ on:
       - 'apps/on-sort/**'
       - 'workers/papa-parfait-web/**'
       - '.github/workflows/deploy-papa-parfait-web.yml'
+
+# Deux pushs rapprochés : sans ça, deux déploiements tournent en parallèle et
+# le plus lent gagne — l'ancienne version peut finir en ligne. Ici, ils
+# s'enchaînent dans l'ordre (le dernier en attente remplace les précédents).
+concurrency:
+  group: deploy-papa-parfait-web
+  cancel-in-progress: false
 
 jobs:
   deploy:
@@ -76,15 +86,33 @@ jobs:
           npm ci
           npx wrangler deploy
 
+      # 3. Vérifier que CETTE version est en ligne (pas seulement « un site
+      #    répond ») : le HTML servi doit charger le bundle qu'on vient de
+      #    construire, le bundle doit répondre en JS, et les en-têtes / pages
+      #    annexes doivent être là. Requêtes séquentielles, quelques-unes
+      #    seulement (plan gratuit). Échec = run rouge, pour qu'on le voie.
       - name: Smoke test
+        working-directory: workers/papa-parfait-web
         run: |
           base="https://papa-parfait-web.loumiwassim.workers.dev"
+          bundle=$(grep -o '/_expo/static/js/web/[^"]*\.js' dist/index.html | head -1)
+          echo "bundle attendu : $bundle"
+          ok=""
           for i in 1 2 3 4 5 6; do
-            sleep 4
-            code=$(curl -s -o /dev/null -w '%{http_code}' "$base/manifest.webmanifest" || true)
-            echo "attempt $i → $code"
-            [ "$code" = "200" ] && curl -fsS "$base/manifest.webmanifest" | head -c 200 && echo && exit 0
+            sleep 5
+            if curl -fsS "$base/" | grep -qF "$bundle"; then ok=1; echo "attempt $i → nouvelle version en ligne"; break; fi
+            echo "attempt $i → pas encore la nouvelle version"
           done
-          echo "Site did not become available in time" >&2
-          exit 1
-        continue-on-error: true
+          [ -n "$ok" ] || { echo "::error::La nouvelle version n'est pas servie."; exit 1; }
+          fail=0
+          check() { # $1 chemin, $2 motif attendu dans les en-têtes
+            h=$(curl -sS -o /dev/null -D - "$base$1" | tr -d '\r')
+            if echo "$h" | grep -qi "$2"; then echo "OK   $1 ($2)"; else echo "::error::$1 : « $2 » absent"; fail=1; fi
+          }
+          check "$bundle" "content-type: application/javascript"
+          check "$bundle" "cache-control: public, max-age=31536000, immutable"
+          check "/" "content-security-policy:"
+          check "/manifest.webmanifest" "content-type: application/manifest+json"
+          check "/robots.txt" "content-type: text/plain"
+          check "/confidentialite" "^HTTP/[0-9.]* 200"
+          exit $fail

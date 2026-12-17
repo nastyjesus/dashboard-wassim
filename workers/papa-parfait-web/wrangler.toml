@@ -15,5 +15,20 @@ compatibility_date = "2025-01-15"
 directory = "./dist"
 not_found_handling = "single-page-application"
 
+## En-têtes HTTP (CSP, HSTS, cache long des fichiers hachés) : fichier
+## dist/_headers écrit par apps/on-sort/scripts/pwa-postbuild.mjs, transmis par
+## wrangler au déploiement (non servi comme fichier). dist/.assetsignore exclut
+## metadata.json.
+
+## Sous-domaine — À DÉCOMMENTER SEULEMENT quand la zone papaparfait.fr est
+## « Active » dans CE compte Cloudflare (voir docs/papa-parfait/
+## dns-migration-cloudflare.md). Avant, le déploiement échoue (zone inconnue).
+## Cloudflare crée alors lui-même l'enregistrement DNS et le certificat.
+## Penser aussi à PWA_ORIGIN=https://app.papaparfait.fr dans le workflow
+## (balises Open Graph) et à LIEN_APP dans apps/on-sort/src/config.js.
+# routes = [
+#   { pattern = "app.papaparfait.fr", custom_domain = true },
+# ]
+
 [observability]
 enabled = true

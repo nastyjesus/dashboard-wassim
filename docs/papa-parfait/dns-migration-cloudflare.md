@@ -186,6 +186,30 @@ Préviens Claude Code, qui enchaîne :
 4. vérification du domaine d'envoi (Resend) pour l'alerte du week-end — trois
    enregistrements de plus dans la zone, cette fois en deux clics.
 
+### État au 15 novembre 2026 (vérifié)
+
+- **Bascule pas faite** : `papaparfait.fr` est toujours délégué à
+  `ns1/ns2.o2switch.net` (résolveur 1.1.1.1) ; `app.papaparfait.fr` n'existe
+  pas (NXDOMAIN). Rien ne peut être branché côté app avant ça.
+- **Prêt côté code**, à activer le jour J, dans cet ordre :
+  1. `workers/papa-parfait-web/wrangler.toml` : décommenter le bloc `routes`
+     (`custom_domain = true`). Cloudflare crée l'enregistrement DNS et le
+     certificat lui-même — **aucune ligne à ajouter à la main** dans la zone,
+     et rien à voir avec les nuages gris de l'option A.
+  2. `.github/workflows/deploy-papa-parfait-web.yml` : passer
+     `PWA_ORIGIN: https://app.papaparfait.fr` à l'étape de build (sinon
+     l'aperçu WhatsApp pointe encore sur `workers.dev`).
+  3. `apps/on-sort/src/config.js` : `LIEN_APP` ; et, dans le post-build, la
+     balise `canonical` de `/confidentialite` suit `PWA_ORIGIN`
+     automatiquement. Mettre à jour l'URL de confidentialité déclarée à
+     Google Play.
+- **Pas encore prêt** : la redirection `workers.dev` → `app.papaparfait.fr`.
+  Le worker ne sert que des fichiers statiques ; une redirection par hôte
+  demande un petit script worker (`main` + `run_worker_first`) ou une
+  désactivation de `workers_dev`. À décider le jour J : garder les deux
+  adresses quelques semaines (les liens déjà partagés continuent de marcher)
+  est l'option sans risque.
+
 ---
 
 *Zone relevée et vérifiée le 24 septembre 2026. Le vérificateur vit dans
