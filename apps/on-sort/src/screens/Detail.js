@@ -2,7 +2,9 @@
 // puis les actions : voir l'événement, partager, y aller.
 
 import { useState } from 'react';
-import { Image, Linking, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
+import {
+  Image, Linking, Platform, Pressable, ScrollView, Share, StyleSheet, Text, View,
+} from 'react-native';
 import { couleurs, espace, rayon, police, typo, cadre } from '../theme.js';
 import { Pastille, Bouton, Section } from '../components/ui.js';
 import { LIEN_APP } from '../config.js';
@@ -21,15 +23,51 @@ function messagePartage(ev) {
   return lignes.join('\n');
 }
 
+/**
+ * Partage natif ; sur un navigateur sans Web Share (Firefox bureau, Chrome
+ * bureau Linux…), Share.share échoue en silence et le bouton paraissait mort :
+ * on copie alors le message dans le presse-papiers.
+ * @returns {Promise<'partage'|'copie'|null>}
+ */
 async function partager(ev) {
+  const message = messagePartage(ev);
+  const webSansPartage = Platform.OS === 'web'
+    && typeof navigator !== 'undefined' && typeof navigator.share !== 'function';
+  if (!webSansPartage) {
+    try {
+      await Share.share({ message });
+      return 'partage';
+    } catch {
+      return null; // partage annulé par le papa : rien à faire
+    }
+  }
   try {
-    await Share.share({ message: messagePartage(ev) });
-  } catch { /* partage annulé ou non supporté (web) : rien à faire */ }
+    await navigator.clipboard.writeText(message);
+    return 'copie';
+  } catch {
+    return null;
+  }
+}
+
+/** Ouvre un lien externe sans laisser une promesse rejetée remonter. */
+function ouvrir(url) {
+  Linking.openURL(url).catch(() => {});
 }
 
 function urlPlan(ev) {
   if (ev.lat && ev.lon) return `https://maps.google.com/?q=${ev.lat},${ev.lon}`;
   if (ev.adresse) return `https://maps.google.com/?q=${encodeURIComponent(ev.adresse)}`;
+  return null;
+}
+
+/** « 3-6 ans », « dès 3 ans », « jusqu'à 6 ans », ou null si le worker n'en dit rien d'exploitable. */
+function libelleAge(age) {
+  if (!age) return null;
+  const min = Number.isFinite(age.min) ? age.min : null;
+  const max = Number.isFinite(age.max) ? age.max : null;
+  if (min !== null && max !== null) return `${min}-${max} ans`;
+  if (min !== null) return `dès ${min} an${min > 1 ? 's' : ''}`;
+  if (max !== null) return `jusqu'à ${max} an${max > 1 ? 's' : ''}`;
   return null;
 }
 
@@ -91,11 +129,18 @@ function Description({ texte }) {
 
 export function Detail({ ev, onRetour, gardee, onGarder }) {
   const plan = urlPlan(ev);
-  const age = ev.age ? (ev.age.max !== null ? `${ev.age.min}-${ev.age.max} ans` : `dès ${ev.age.min} ans`) : null;
+  const [partage, setPartage] = useState(null); // 'copie' une fois le texte copié (web)
+  const age = libelleAge(ev.age);
 
   return (
     <ScrollView style={styles.ecran} contentContainerStyle={styles.contenu}>
-      <Pressable onPress={onRetour} accessibilityRole="button" style={styles.retour}>
+      <Pressable
+        onPress={onRetour}
+        accessibilityRole="button"
+        accessibilityLabel="Retour au top"
+        hitSlop={8}
+        style={styles.retour}
+      >
         <Text style={styles.retourTexte}>‹ RETOUR</Text>
       </Pressable>
 
@@ -119,22 +164,22 @@ export function Detail({ ev, onRetour, gardee, onGarder }) {
         <Ligne icone="🎟️" texte={ev.reservation ? 'Réservation obligatoire' : null} />
         <Ligne
           icone="🚗"
-          texte={ev.distanceKm !== null && ev.distanceKm !== undefined ? `à ${ev.distanceKm} km` : null}
+          texte={Number.isFinite(ev.distanceKm) ? `à ${String(ev.distanceKm).replace('.', ',')} km` : null}
         />
       </View>
 
-      {!!ev.description && <Description texte={ev.description} />}
+      {typeof ev.description === 'string' && !!ev.description.trim() && <Description texte={ev.description} />}
       {!!mentionSource(ev) && <Text style={styles.mention}>{mentionSource(ev)}</Text>}
       {!!ev.proposePar && <Text style={styles.mention}>Proposé par {ev.proposePar}</Text>}
 
       <View style={styles.actions}>
         {/* Un seul bouton ambre : la billetterie quand il faut réserver. */}
-        {!!ev.billetterie && <Bouton label="Réserver 🎟️" onPress={() => Linking.openURL(ev.billetterie)} />}
+        {!!ev.billetterie && <Bouton label="Réserver 🎟️" onPress={() => ouvrir(ev.billetterie)} />}
         {!!ev.url && ev.url !== ev.billetterie && (
           <Bouton
             variante={ev.billetterie ? 'secondaire' : undefined}
             label="Voir l'événement"
-            onPress={() => Linking.openURL(ev.url)}
+            onPress={() => ouvrir(ev.url)}
           />
         )}
         {!!onGarder && (
@@ -144,8 +189,15 @@ export function Detail({ ev, onRetour, gardee, onGarder }) {
             onPress={onGarder}
           />
         )}
-        {!!plan && <Bouton variante="secondaire" label="Y aller 🗺️" onPress={() => Linking.openURL(plan)} />}
-        <Bouton variante="secondaire" label="Partager 📤" onPress={() => partager(ev)} />
+        {!!plan && <Bouton variante="secondaire" label="Y aller 🗺️" onPress={() => ouvrir(plan)} />}
+        <Bouton
+          variante="secondaire"
+          label={partage === 'copie' ? 'Copié ✓' : 'Partager 📤'}
+          onPress={async () => setPartage(await partager(ev))}
+        />
+        {partage === 'copie' && (
+          <Text style={styles.aide}>Le message est copié : colle-le dans WhatsApp ou un SMS.</Text>
+        )}
       </View>
     </ScrollView>
   );
@@ -154,7 +206,9 @@ export function Detail({ ev, onRetour, gardee, onGarder }) {
 const styles = StyleSheet.create({
   ecran: { flex: 1, backgroundColor: couleurs.fond },
   contenu: { padding: espace.xl, paddingTop: 56, paddingBottom: espace.xxl },
-  retour: { marginBottom: espace.l },
+  // Cible tactile ≥ 44 px pour le retour, sans changer son allure.
+  retour: { marginBottom: espace.s, minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start', paddingRight: espace.l },
+  aide: { color: couleurs.texte, fontSize: 13, lineHeight: 18, fontFamily: police.corps },
   retourTexte: { color: couleurs.encre, fontSize: 14, letterSpacing: 0.5, fontFamily: police.corpsFort },
   // Hublot cadré (charte §4) : encre 2px, rayon s, recadré.
   photo: { width: '100%', height: 200, borderRadius: rayon.s, marginBottom: espace.l, backgroundColor: couleurs.panneau, ...cadre },

@@ -4,6 +4,7 @@
 // et c'est le premier « garder » qui déclenche l'invitation à en créer un.
 
 import { useEffect, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 import { Accueil } from './Accueil.js';
 import { Detail } from './Detail.js';
 import { lireFavoris, basculerFavori, estGardee } from '../favoris.js';
@@ -39,30 +40,39 @@ export function Sorties({ profil, aCompte, onModifierProfil, onReglerProfil, onD
     onDemanderCompte('favori');
   };
 
-  if (detail) {
-    return (
-      <Detail
-        ev={detail}
-        gardee={estGardee(favoris, detail)}
-        onGarder={() => garder(detail, detail.dateISO)}
-        onRetour={() => setDetail(null)}
-      />
-    );
-  }
-
+  // L'accueil reste monté sous la fiche (masqué) : au retour, le papa retrouve
+  // son jour, sa ville voisine et sa position dans la liste, sans recharger le
+  // top (un appel worker de moins à chaque fiche ouverte).
   return (
-    <Accueil
-      profil={profil}
-      favoris={favoris}
-      invite={invite}
-      aCompte={aCompte}
-      onGarder={garder}
-      onCreerCompte={creerCompte}
-      onFermerInvite={fermerInvite}
-      onOuvrirDetail={setDetail}
-      onModifierProfil={onModifierProfil}
-      onReglerProfil={onReglerProfil}
-      onDemanderCompte={onDemanderCompte}
-    />
+    <View style={styles.racine}>
+      {!!detail && (
+        <Detail
+          ev={detail}
+          gardee={estGardee(favoris, detail)}
+          onGarder={() => garder(detail, detail.dateISO)}
+          onRetour={() => setDetail(null)}
+        />
+      )}
+      <View style={detail ? styles.masque : styles.racine}>
+        <Accueil
+          profil={profil}
+          favoris={favoris}
+          invite={invite}
+          aCompte={aCompte}
+          onGarder={garder}
+          onCreerCompte={creerCompte}
+          onFermerInvite={fermerInvite}
+          onOuvrirDetail={setDetail}
+          onModifierProfil={onModifierProfil}
+          onReglerProfil={onReglerProfil}
+          onDemanderCompte={onDemanderCompte}
+        />
+      </View>
+    </View>
   );
 }
+
+const styles = StyleSheet.create({
+  racine: { flex: 1 },
+  masque: { display: 'none' },
+});

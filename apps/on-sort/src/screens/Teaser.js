@@ -48,12 +48,18 @@ export function Teaser({ pilier }) {
     aDejaVote(pilier).then((v) => setVote(v));
   }, [pilier]);
 
+  const [erreur, setErreur] = useState(false);
+
   const jeVote = async () => {
     setEnvoi(true);
+    setErreur(false);
     try {
       setTotal(await voter(pilier));
       setVote(true);
-    } catch { /* réseau : le bouton reste, on réessaiera */ } finally {
+    } catch {
+      // Réseau : le bouton reste, mais on le dit (sinon le tap paraît ignoré).
+      setErreur(true);
+    } finally {
       setEnvoi(false);
     }
   };
@@ -79,6 +85,7 @@ export function Teaser({ pilier }) {
       {vote === false && (
         <View style={styles.action}>
           <Bouton label={envoi ? 'Envoi…' : 'Ça m\'intéresse'} onPress={jeVote} disabled={envoi} />
+          {erreur && <Text style={styles.erreur}>Vote pas parti : pas de réseau. On réessaie ?</Text>}
           <Text style={styles.aide}>Ton vote décide de ce qu'on construit en premier.</Text>
         </View>
       )}
@@ -110,6 +117,7 @@ const styles = StyleSheet.create({
   ligneTexte: { flex: 1, color: couleurs.texte, fontSize: 15.5, lineHeight: 22, fontFamily: police.corps },
 
   action: { marginTop: espace.xl },
+  erreur: { color: couleurs.alerte, fontSize: 13, marginTop: espace.m, fontFamily: police.corpsFort },
   aide: { color: couleurs.discret, fontSize: 13, marginTop: espace.m, fontFamily: police.corps },
 
   merci: { marginTop: espace.xl, backgroundColor: couleurs.reussiteDoux, borderRadius: rayon.m, padding: espace.l, borderWidth: 2, borderColor: couleurs.reussite },

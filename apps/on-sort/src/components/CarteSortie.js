@@ -12,7 +12,8 @@ import { mentionSource } from '../mention.js';
 function sousTitre(ev) {
   const morceaux = [];
   if (ev.ville) morceaux.push(ev.ville);
-  if (ev.distanceKm !== null && ev.distanceKm !== undefined) morceaux.push(`${ev.distanceKm} km`);
+  // Virgule décimale à la française : « 0,9 km », pas « 0.9 km ».
+  if (Number.isFinite(ev.distanceKm)) morceaux.push(`${String(ev.distanceKm).replace('.', ',')} km`);
   return morceaux.join(' · ');
 }
 

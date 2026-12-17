@@ -4,16 +4,18 @@
 // aucun compte demandé, un repli quand la zone ne rend rien, et l'étoile qui
 // garde une sortie tout de suite.
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, View,
+  ActivityIndicator, Linking, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View,
 } from 'react-native';
 import { couleurs, espace, police, typo, cadre, rayon } from '../theme.js';
 import { Chip, Section, Strip, Bouton } from '../components/ui.js';
 import { CarteSortie } from '../components/CarteSortie.js';
 import { chargerTop } from '../api.js';
 import { optionsDates, libelleLong } from '../dates.js';
-import { villeParId, villesProches, villeLaPlusProche, RAYON_DEFAUT_KM, RAYONS_KM } from '../config.js';
+import {
+  villeParId, villesProches, villeLaPlusProche, RAYON_DEFAUT_KM, RAYONS_KM, LIEN_APP,
+} from '../config.js';
 import { lireEcartees, ecarter, reprendre, cleEcartee } from '../retours.js';
 import { cleFavori } from '../favoris.js';
 import { mesurer } from '../mesure.js';
@@ -28,11 +30,16 @@ function emojiMeteo(meteo) {
   return meteo.code <= 1 ? '☀️' : meteo.code <= 3 ? '⛅' : '🌫️';
 }
 
+// Politique de confidentialité (exigée par Google Play dans l'app) : sur le
+// web, même domaine que l'app ; en natif, la PWA publique.
+const URL_CONFIDENTIALITE = Platform.OS === 'web' ? '/confidentialite' : `${LIEN_APP}/confidentialite`;
+
 const labelAge = (a) => (a === 0 ? '< 1 an' : `${a} an${a > 1 ? 's' : ''}`);
 
 export function Accueil({
   profil, favoris = [], invite, aCompte,
   onOuvrirDetail, onModifierProfil, onReglerProfil, onGarder, onCreerCompte, onFermerInvite,
+  onDemanderCompte,
 }) {
   const dates = optionsDates();
   const [dateISO, setDateISO] = useState(dates[0].dateISO);
@@ -80,8 +87,14 @@ export function Accueil({
     : ville;
   const villeRepere = autour ? position.ville : ville;
 
+  // Numéro de la dernière demande : si le papa tape « Demain » puis « Samedi »
+  // avant la réponse, seule la dernière a le droit d'afficher son top (sinon
+  // une réponse lente peut s'afficher sous le mauvais jour).
+  const derniereDemande = useRef(0);
+
   const charger = useCallback(async (date) => {
     if (!positionLue) return;
+    const numero = ++derniereDemande.current;
     setChargement(true);
     setErreur(null);
     try {
@@ -89,14 +102,16 @@ export function Accueil({
         dateISO: date, lat: origine.lat, lon: origine.lon, age: profil.age, rayonKm,
         dept: origine.dept, code: origine.code,
       });
+      if (numero !== derniereDemande.current) return;
       setData(reponse);
       // Un top vide n'est pas la même information qu'un top rempli : c'est la
       // santé des zones ouvertes qui se lit là.
       mesurer(reponse?.top?.length ? 'top' : 'top-vide');
     } catch (e) {
-      setErreur(e.message || 'Impossible de charger les sorties.');
+      if (numero !== derniereDemande.current) return;
+      setErreur(e.message || 'Impossible de charger les sorties. On réessaie ?');
     } finally {
-      setChargement(false);
+      if (numero === derniereDemande.current) setChargement(false);
     }
   }, [positionLue, origine.lat, origine.lon, origine.dept, origine.code, profil.age, rayonKm]);
 
@@ -105,7 +120,9 @@ export function Accueil({
   const meteo = data?.meteo;
   // Le top sans les sorties écartées, complété par la réserve du worker.
   const clesEcartees = new Set(ecartees);
-  const top = [...(data?.top || []), ...(data?.reserve || [])]
+  // Une sortie sans titre (donnée incomplète du worker) ferait une carte vide.
+  const top = [...(Array.isArray(data?.top) ? data.top : []), ...(Array.isArray(data?.reserve) ? data.reserve : [])]
+    .filter((ev) => ev && ev.titre)
     .filter((ev) => !clesEcartees.has(cleEcartee(ev)))
     .slice(0, 5);
   const rayonSuivant = RAYONS_KM.find((r) => r > rayonKm);
@@ -233,7 +250,7 @@ export function Accueil({
           {top.length > 1 && <Section>Le reste du top</Section>}
           {top.slice(1).map((ev, i) => (
             <CarteSortie
-              key={ev.id || ev.titre}
+              key={`${cleFavori(ev)}-${i}`}
               ev={ev}
               rang={i + 2}
               gardee={estGardee(ev)}
@@ -291,13 +308,44 @@ export function Accueil({
         </>
       )}
 
+      {/* Mention de la source météo (licence Open-Meteo CC BY 4.0), envoyée par
+          le worker avec la prévision. Rien tant que le worker ne la fournit pas. */}
+      {typeof meteo?.source === 'string' && !!meteo.source.trim() && (
+        /^https:\/\//.test(meteo.sourceUrl || '') ? (
+          <Text
+            style={styles.mentionMeteo}
+            accessibilityRole="link"
+            onPress={() => Linking.openURL(meteo.sourceUrl).catch(() => {})}
+          >
+            {meteo.source}
+          </Text>
+        ) : (
+          <Text style={styles.mentionMeteo}>{meteo.source}</Text>
+        )
+      )}
+
       <View style={styles.pied}>
         <Bouton variante="secondaire" label="Changer de ville ou d'âge" onPress={onModifierProfil} />
         {!aCompte && (
           <View style={styles.piedCompte}>
-            <Bouton variante="secondaire" label="Créer mon compte" onPress={onCreerCompte} />
+            {/* Pied de page : pas de sortie gardée en jeu, motif « menu » (le
+                motif « favori » afficherait « Sortie gardée · à mettre à l'abri »). */}
+            <Bouton
+              variante="secondaire"
+              label="Créer mon compte"
+              onPress={() => (onDemanderCompte ? onDemanderCompte('menu') : onCreerCompte())}
+            />
           </View>
         )}
+        {/* Lien discret, texte méta (charte : pas d'ambre), cible ≥ 44 px. */}
+        <Pressable
+          onPress={() => Linking.openURL(URL_CONFIDENTIALITE).catch(() => {})}
+          accessibilityRole="link"
+          accessibilityLabel="Politique de confidentialité"
+          style={styles.lienConfidentialite}
+        >
+          <Text style={styles.lienConfidentialiteTexte}>Confidentialité</Text>
+        </Pressable>
       </View>
     </ScrollView>
   );
@@ -350,6 +398,10 @@ const styles = StyleSheet.create({
   inviteTexte: { ...typo.corps, color: couleurs.texte, fontFamily: police.corps, marginTop: espace.s },
   inviteBoutons: { flexDirection: 'row', flexWrap: 'wrap', gap: espace.m, marginTop: espace.l },
 
+  // Texte discret (charte : légendes, méta), jamais d'ambre.
+  mentionMeteo: { marginTop: espace.xl, color: couleurs.discret, fontSize: 12, lineHeight: 16, fontFamily: police.corps },
+  lienConfidentialite: { minHeight: 44, minWidth: 44, justifyContent: 'center' },
+  lienConfidentialiteTexte: { color: couleurs.discret, fontSize: 13, fontFamily: police.corps, textDecorationLine: 'underline' },
   pied: { marginTop: espace.xl, gap: espace.m, alignItems: 'flex-start' },
   piedCompte: { marginTop: espace.xs },
 });

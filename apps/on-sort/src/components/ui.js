@@ -131,6 +131,7 @@ const styles = StyleSheet.create({
     gap: espace.s,
     paddingHorizontal: espace.xl,
     paddingVertical: espace.m,
+    minHeight: 44, // cible tactile minimale (WCAG 2.5.5 / Material 48dp)
     borderRadius: rayon.pill,
     ...cadre,
   },
@@ -170,6 +171,8 @@ const styles = StyleSheet.create({
   chip: {
     paddingHorizontal: espace.l,
     paddingVertical: espace.s + 2,
+    minHeight: 44, // cible tactile minimale
+    justifyContent: 'center',
     borderRadius: rayon.pill,
     backgroundColor: couleurs.panneau,
     marginRight: espace.s,
@@ -207,6 +210,9 @@ const styles = StyleSheet.create({
     borderColor: couleurs.encre,
     marginRight: espace.s,
     marginBottom: espace.s,
+    // Une raison longue (« Pensé pour les enfants ») passe à la ligne dans sa
+    // pilule au lieu de déborder sous les boutons ✕ ☆ de la carte (vu à 390 px).
+    maxWidth: '100%',
   },
   pastilleTonique: { borderColor: couleurs.reussite, backgroundColor: couleurs.reussiteDoux },
   pastilleTexte: { color: couleurs.encre, fontSize: 12.5, fontFamily: police.corpsFort },
