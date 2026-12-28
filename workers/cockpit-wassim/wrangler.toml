@@ -1,0 +1,11 @@
+# Page vide. Aucune vraie page ici tant que la connexion Cloudflare Access
+# n'est pas activée et vérifiée (visiteur non connecté bloqué).
+name = "cockpit-wassim"
+compatibility_date = "2025-01-15"
+workers_dev = true
+# Pas d'adresse d'aperçu : une seule adresse à protéger.
+preview_urls = false
+
+[assets]
+directory = "./public"
+not_found_handling = "none"
