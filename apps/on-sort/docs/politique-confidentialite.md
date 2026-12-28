@@ -1,6 +1,6 @@
 # Politique de confidentialité — Papa Parfait
 
-*Dernière mise à jour : [DATE DE MISE EN LIGNE]*
+*Dernière mise à jour : 28 décembre 2026*
 
 Papa Parfait (« l'application ») est éditée par **Wassim Loumi**, entrepreneur
 individuel en France, qui est le responsable du traitement de tes données.
