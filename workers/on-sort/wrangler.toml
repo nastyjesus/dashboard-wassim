@@ -53,7 +53,7 @@ id = "53f9f68cbc5b43f2a2d2072216565d3e"
 # sans compteur et l'app marche pareil.
 [[d1_databases]]
 binding = "USAGE"
-database_name = "papa-parfait-usage"
+database_name = "papa-parfait-usage-eu"
 database_id = "REPLACE_WITH_USAGE_D1_ID"
 
 # Alerte du week-end : vendredi 15 h UTC, soit 17 h en heure d'été et 16 h en
