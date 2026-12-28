@@ -40,7 +40,7 @@ d'événements famille exploitables en open data autour de Rennes ?**
 | `POST /mesure` `{evt}` | +1 sur un compteur d'usage du jour |
 | `POST /usage` `{evt, ville?, provenance?}` | compteur par jour, ville et provenance (D1) : `app_ouverte`, `top_affiche`, `sortie_gardee`, `compte_cree`. Lu dans l'admin, onglet Compteur. Exclure un appareil : ouvrir l'app avec `?compteur=non` (`?compteur=oui` pour annuler) |
 | `GET /encart?…&format=compact`, `GET /encart.json?…` | encart du site, variante compacte à hauteur fixe (358 px) : voir `docs/papa-parfait/encart-compact/CONTRAT.md` |
-| `GET /mesures?jours=14` | les compteurs par jour, les totaux et les taux |
+| `GET /mesures?jours=14` | les compteurs par jour, les totaux et les taux. Réservé à l'admin : en-tête `Authorization: Bearer <ADMIN_TOKEN>` |
 | `GET /desabonnement?jeton=` | coupe l'alerte du week-end, sans compte ni mot de passe |
 
 Chaque sortie du `/top` porte `origine` (`openagenda`, `datatourisme`, `mock`)

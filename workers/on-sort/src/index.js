@@ -73,7 +73,7 @@ import { travailProgramme } from './planning.js';
 import { recevoirUsage, purgerUsage } from './usage.js';
 import { LIEUX } from './lieux-data.js';
 import { lireSurcouche, appliquerSurcouche } from './admin/surcouche.js';
-import { routeAdmin } from './admin/api.js';
+import { routeAdmin, autorise } from './admin/api.js';
 
 const DEFAUTS = {
   lat: 48.1173, lon: -1.6778, // Rennes
@@ -241,11 +241,14 @@ export default {
           headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' },
         });
       }
+      // Réservé à l'admin : même jeton que /admin/api/*.
       if (path === '/mesures' && request.method === 'GET') {
+        const prive = { 'Cache-Control': 'no-store' };
+        if (!autorise(request, env)) return jsonResponse({ error: 'unauthorized' }, 401, request, env, prive);
         if (!env.VOTES) return jsonResponse({ error: 'kv_not_bound' }, 503, request, env);
         const demandes = Number.parseInt(url.searchParams.get('jours') || '14', 10);
         const jours = Math.min(Math.max(Number.isFinite(demandes) ? demandes : 14, 1), MESURES_JOURS_MAX);
-        return jsonResponse(await mesures(env, jours), 200, request, env);
+        return jsonResponse(await mesures(env, jours), 200, request, env, prive);
       }
     } catch (e) {
       return jsonResponse({ error: 'internal', message: String(e.message || e) }, 500, request, env);

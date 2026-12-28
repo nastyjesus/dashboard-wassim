@@ -286,6 +286,7 @@ async function charger(jours) {
   statut('Chargement des compteurs…');
   try {
     const r = await fetch(`${WORKER}/mesures?jours=${jours}`);
+    if (r.status === 401) throw new Error('chiffres réservés à l’admin, onglet Stats de on-sort-poc.loumiwassim.workers.dev/admin');
     if (!r.ok) throw new Error(`le worker a répondu ${r.status}`);
     const d = await r.json();
     kpis(d.totaux, d.taux, d.jours);

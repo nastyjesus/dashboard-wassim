@@ -50,7 +50,8 @@ function memeSecret(a, b) {
   return diff === 0;
 }
 
-function autorise(request, env) {
+export function autorise(request, env) {
+  if (!env.ADMIN_TOKEN) return false;
   const entete = request.headers.get('Authorization') || '';
   const jeton = entete.startsWith('Bearer ') ? entete.slice(7).trim() : '';
   return Boolean(jeton) && memeSecret(jeton, env.ADMIN_TOKEN);

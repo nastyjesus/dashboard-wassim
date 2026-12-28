@@ -14,8 +14,11 @@ describe('adresseLisible', () => {
 
 const CTX = { waitUntil() {} };
 
+const ADMIN = { headers: { Authorization: 'Bearer jeton-de-test' } };
+
 function envMock(extra = {}) {
   return {
+    ADMIN_TOKEN: 'jeton-de-test',
     MOCK_MODE: 'true',
     ALLOWED_ORIGINS: 'http://localhost:3000',
     ODS_BASE: 'https://ods.example/records',
@@ -317,7 +320,7 @@ describe('compteurs d’usage', () => {
     await mesurer(env, { evt: 'top-vide' });
     await mesurer(env, { evt: 'garde' });
 
-    const res = await worker.fetch(new Request('https://on-sort-poc.test/mesures?jours=3'), env, CTX);
+    const res = await worker.fetch(new Request('https://on-sort-poc.test/mesures?jours=3', ADMIN), env, CTX);
     const body = await res.json();
     expect(body.jours).toBe(3);
     expect(body.lignes).toHaveLength(3);
@@ -336,9 +339,25 @@ describe('compteurs d’usage', () => {
     expect(res.status).toBe(400);
   });
 
+  it('refuse la lecture sans jeton admin, mais enregistre toujours', async () => {
+    const env = envMock({ VOTES: kvSimule() });
+    expect((await mesurer(env, { evt: 'ouverture' })).status).toBe(202);
+    const lire = (e, init) => worker.fetch(new Request('https://on-sort-poc.test/mesures?jours=1', init), e, CTX);
+    for (const init of [undefined, { headers: { Authorization: 'Bearer faux' } }, { headers: { Authorization: 'jeton-de-test' } }]) {
+      const res = await lire(env, init);
+      expect(res.status).toBe(401);
+      expect(await res.json()).toEqual({ error: 'unauthorized' });
+    }
+    // Jeton non configuré côté serveur : fermé, jamais ouvert par défaut.
+    expect((await lire({ ...env, ADMIN_TOKEN: undefined }, { headers: { Authorization: 'Bearer undefined' } })).status).toBe(401);
+    const ok = await lire(env, ADMIN);
+    expect(ok.headers.get('Cache-Control')).toBe('no-store');
+    expect((await ok.json()).totaux.ouverture).toBe(1);
+  });
+
   it('plafonne la fenêtre demandée', async () => {
     const env = envMock({ VOTES: kvSimule() });
-    const res = await worker.fetch(new Request('https://on-sort-poc.test/mesures?jours=9000'), env, CTX);
+    const res = await worker.fetch(new Request('https://on-sort-poc.test/mesures?jours=9000', ADMIN), env, CTX);
     expect((await res.json()).jours).toBe(90);
   });
 
