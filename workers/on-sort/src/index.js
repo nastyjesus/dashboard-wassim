@@ -30,6 +30,9 @@
 //   POST /propositions — un organisateur propose une sortie (src/propositions.js)
 //   GET  /photos/<id>  — photo d'une proposition
 //   GET  /encart?ville=&page=[&jour=] — encart HTML des pages thématiques du site
+//                      &format=compact[&titre=&gabarit=&position=&zone=&etat=chargement]
+//                      → variante compacte à hauteur fixe (src/encart.js)
+//   GET  /encart.json?… — la variante compacte en JSON (chargement en JS)
 //   GET  /concours/<id>[/reglement] · POST /concours/<id>/participer — concours (src/concours.js)
 //   POST /ville-demande — demande d'ajout d'une ville (filet si Supabase KO)
 //   GET  /ville-demande — les villes demandées, triées par fréquence
@@ -61,7 +64,7 @@ import { MOCK_EVENEMENTS, MOCK_METEO, isMock } from './mocks.js';
 import { villeParNomOuId, villeLaPlusProche } from './villes.js';
 import { pourAffichage } from './texte.js';
 import { recevoirProposition, servirPhoto } from './propositions.js';
-import { calculerEncart } from './encart.js';
+import { calculerEncart, servirEncartCompact } from './encart.js';
 import { concoursPublic, lireConcours, pageReglement, participer, purgerConcours } from './concours.js';
 import { releverVeille } from './veille.js';
 import { enregistrerRetour, listerRetours } from './retours.js';
@@ -138,7 +141,7 @@ export default {
         return jsonResponse(corps, status, request, env);
       }
       // Encart des pages thématiques du site (shortcode WordPress) — src/encart.js.
-      if (path === '/encart' && request.method === 'GET') {
+      if ((path === '/encart' || path === '/encart.json') && request.method === 'GET') {
         return await servirEncart(request, url, env, ctx);
       }
       // Concours (src/concours.js) : infos publiques, règlement, participation.
@@ -566,6 +569,15 @@ async function repondreAvecCache(request, env, ctx, calcul, versionSurcouche = 0
 /** Encart HTML des pages du site, en cache 3 h (même clé versionnée que /top). */
 const ENCART_TTL = 3 * 3600;
 async function servirEncart(request, url, env, ctx) {
+  // Variante compacte et route JSON : chemin à part (src/encart.js), l'encart
+  // classique ci-dessous reste inchangé.
+  const json = url.pathname.replace(/\/+$/, '') === '/encart.json';
+  if (json || url.searchParams.get('format') === 'compact') {
+    return servirEncartCompact(request, url, env, ctx, {
+      lireParams, chargerSources, lireSurcouche, appliquerSurcouche,
+      cacheVersion: CACHE_VERSION, isMock, ttl: ENCART_TTL,
+    }, json);
+  }
   const surcouche = await lireSurcouche(env);
   const cle = new URL(request.url);
   cle.searchParams.delete('fresh');
