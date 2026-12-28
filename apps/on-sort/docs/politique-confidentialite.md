@@ -1,6 +1,6 @@
 # Politique de confidentialité — Papa Parfait
 
-*Dernière mise à jour : 17 décembre 2026*
+*Dernière mise à jour : [DATE DE MISE EN LIGNE]*
 
 Papa Parfait (« l'application ») est éditée par **Wassim Loumi**, entrepreneur
 individuel en France, qui est le responsable du traitement de tes données.
@@ -78,7 +78,8 @@ sauf mention contraire :
 - tes sorties gardées, tant que tu n'as pas de compte ;
 - la liste des sorties que tu as écartées (« pas pour nous ») ;
 - un identifiant aléatoire utilisé pour les votes (voir « Les votes ») ;
-- ta session de connexion, si tu as un compte.
+- ta session de connexion, si tu as un compte ;
+- ton choix de ne pas être compté, si tu l'as fait (voir « La mesure d'usage »).
 
 Ce stockage est indispensable au fonctionnement de l'application : il ne sert
 ni à te suivre, ni à de la publicité. Désinstaller l'application (ou effacer
@@ -211,11 +212,27 @@ l'ouverture de l'application, l'arrivée depuis un lien du site, l'affichage
 d'une liste de sorties (et si elle était vide), la mise de côté d'une sortie,
 la création d'un compte, et l'utilisation de « Me localiser ».
 
-Ce sont des **compteurs par jour**, rien d'autre. Rien n'est lu ni écrit sur ton
-appareil pour cela : aucun identifiant, aucun cookie, aucun profil, aucun lien
-avec ton compte. Le serveur reçoit un nom d'étape et ajoute 1 à un total
-quotidien. Il est impossible, à partir de ces chiffres, de reconstituer le
-parcours d'une personne.
+Pour quatre d'entre elles (ouverture, liste affichée, sortie gardée, compte
+créé), nous notons aussi :
+
+- la **ville** choisie dans l'application, ou la ville proposée la plus proche
+  si tu utilises « Me localiser ». Ta position n'est jamais jointe ;
+- la **provenance**, si tu arrives par un de nos liens : ces liens portent une
+  étiquette (par exemple « site, page Rennes ») qui est la même pour tout le
+  monde.
+
+Ce sont des **totaux par jour**, rien d'autre : le serveur reçoit l'étape, la
+ville et l'étiquette, et ajoute 1 à un total. Il n'enregistre ni ton nom, ni ton
+e-mail, ni ton adresse IP, ni l'heure, ni l'âge de ton enfant, ni aucun
+identifiant. Ces totaux ne permettent pas de suivre une personne d'une étape à
+l'autre, ni d'un jour à l'autre.
+
+Aucun cookie n'est déposé. Tu peux exclure ton appareil de ces totaux en ouvrant
+l'application avec `?compteur=non` à la fin de son adresse : ce choix, et lui
+seul, est alors retenu sur ton appareil. `?compteur=oui` l'annule.
+
+Base légale : notre intérêt légitime à savoir si l'application sert, et d'où
+viennent ses visiteurs. Durée : 25 mois.
 
 Nous n'utilisons **aucun outil de mesure tiers** (ni Google Analytics, ni
 équivalent) et ces chiffres ne sont partagés avec personne.
@@ -296,6 +313,7 @@ des données UE–États-Unis.
   peux en demander la suppression à tout moment (voir plus bas).
 - Recherches de sorties : pas de stockage, cache de 6 heures.
 - Retours « pas pour nous » : 6 mois.
+- Totaux d'usage par ville et provenance : 25 mois.
 - Votes et demandes de ville : sans limite de durée à ce jour (ils ne
   contiennent pas d'identité, sauf l'e-mail joint à une demande de ville faite
   depuis un compte) ; supprimés à ta demande.

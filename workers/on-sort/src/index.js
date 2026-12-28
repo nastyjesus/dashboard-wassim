@@ -70,6 +70,7 @@ import { releverVeille } from './veille.js';
 import { enregistrerRetour, listerRetours } from './retours.js';
 import { lieuxDuJour } from './lieux.js';
 import { travailProgramme } from './planning.js';
+import { recevoirUsage, purgerUsage } from './usage.js';
 import { LIEUX } from './lieux-data.js';
 import { lireSurcouche, appliquerSurcouche } from './admin/surcouche.js';
 import { routeAdmin } from './admin/api.js';
@@ -225,6 +226,11 @@ export default {
         await env.VOTES.put(cle, String(actuel + 1));
         return jsonResponse({ ok: true }, 202, request, env);
       }
+      // Compteur par ville et provenance (src/usage.js), lu dans l'admin.
+      if (path === '/usage' && request.method === 'POST') {
+        const { status, corps } = await recevoirUsage(request, env);
+        return jsonResponse(corps, status, request, env);
+      }
       // Désabonnement : un clic depuis un e-mail, sans compte ni mot de passe.
       // Le jeton du lien identifie l'inscription et rien d'autre.
       if (path === '/desabonnement' && request.method === 'GET') {
@@ -255,6 +261,7 @@ export default {
     const travail = travailProgramme(event.scheduledTime);
     if (travail === null) return; // 15 h hors vendredi : réveil sans objet
     if (travail === 'cirques') {
+      ctx.waitUntil(purgerUsage(env).catch((e) => console.error('compteur, purge :', e.message || e)));
       ctx.waitUntil(
         actualiserTournees(env)
           .then((resume) => console.log('tournées des cirques :', JSON.stringify(resume)))

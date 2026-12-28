@@ -213,7 +213,7 @@ const PAGE = String.raw`<!doctype html>
   };
   var ONGLETS = [
     ['sorties', 'Sorties'], ['top', 'Top par ville'], ['sources', 'Sources'],
-    ['propositions', 'Propositions'], ['prospection', 'Prospection'], ['concours', 'Concours'], ['stats', 'Stats'], ['journal', 'Journal'], ['villes', 'Villes']
+    ['propositions', 'Propositions'], ['prospection', 'Prospection'], ['concours', 'Concours'], ['usage', 'Compteur'], ['stats', 'Stats'], ['journal', 'Journal'], ['villes', 'Villes']
   ];
 
   function $(id) { return document.getElementById(id); }
@@ -433,7 +433,7 @@ const PAGE = String.raw`<!doctype html>
         : o[0] === 'propositions' && nbAttente ? ' <span class="tag epingle">' + nbAttente + '</span>' : '';
       return '<button role="tab" data-onglet="' + o[0] + '" aria-selected="' + (etat.onglet === o[0]) + '">' + esc(o[1]) + n + '</button>';
     }).join('');
-    var vues = { sorties: vueSorties, top: vueTop, sources: vueSources, propositions: vuePropositions, prospection: vueProspection, concours: vueConcours, stats: vueStats, journal: vueJournal, villes: vueVilles };
+    var vues = { sorties: vueSorties, top: vueTop, sources: vueSources, propositions: vuePropositions, prospection: vueProspection, concours: vueConcours, usage: vueUsage, stats: vueStats, journal: vueJournal, villes: vueVilles };
     vues[etat.onglet]();
     if (etat.ficheCle) rendreFiche();
   }
@@ -566,6 +566,37 @@ const PAGE = String.raw`<!doctype html>
     });
     html += '</tbody></table></div><p class="aide">Médiathèques Lorient : interrogée seulement quand Lorient est dans le rayon.</p>';
     $('vue').innerHTML = html;
+  }
+
+  function vueUsage(jours) {
+    jours = jours || 30;
+    var u = etat.usage;
+    if (!u || u.jours !== jours) {
+      $('vue').innerHTML = '<div class="panneau vide">Chargement du compteur…</div>';
+      api('usage?jours=' + jours).then(function (r) { r.jours = jours; etat.usage = r; if (etat.onglet === 'usage') vueUsage(jours); })
+        .catch(function (e) { $('vue').innerHTML = '<div class="panneau vide erreur">' + esc(e.message) + '</div>'; });
+      return;
+    }
+    var evts = [['app_ouverte', 'Ouvertures'], ['top_affiche', 'Listes vues'], ['sortie_gardee', 'Sorties gardées'], ['compte_cree', 'Comptes créés']];
+    var table = function (titre, entete, lignes, nom) {
+      return '<div class="panneau" style="margin-top:16px;overflow-x:auto"><h3>' + titre + '</h3>' + (lignes.length
+        ? '<table><thead><tr><th>' + entete + '</th>' + evts.map(function (e) { return '<th class="num">' + e[1] + '</th>'; }).join('') + '</tr></thead><tbody>'
+          + lignes.map(function (l) { return '<tr><td>' + nom(l) + '</td>' + evts.map(function (e) { return '<td class="num">' + l[e[0]] + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>'
+        : '<p class="discret">Rien pour l’instant.</p>') + '</div>';
+    };
+    var provenance = function (l) {
+      var p = [l.source, l.support, l.campagne, l.contenu].filter(Boolean);
+      return p.length ? esc(p.join(' / ')) : '<span class="discret">sans étiquette</span>';
+    };
+    $('vue').innerHTML = '<h2>Compteur : du ' + esc(dateFr(u.debut)) + ' au ' + esc(dateFr(u.fin)) + '</h2>'
+      + '<label><span class="instr">Période</span><select id="ujours">' + [7, 30, 90, 366].map(function (n) { return '<option value="' + n + '"' + (n === jours ? ' selected' : '') + '>' + n + ' jours</option>'; }).join('') + '</select></label>'
+      + '<div class="kpis" style="margin:16px 0">' + evts.map(function (e) { return '<div class="panneau kpi"><div class="instr">' + e[1] + '</div><div class="val">' + u.totaux[e[0]] + '</div></div>'; }).join('') + '</div>'
+      + '<p class="aide">Ce sont des visites, pas des personnes. Robots repérés, comptés à part : ' + u.robots.app_ouverte + ' ouvertures.</p>'
+      + table('Par semaine', 'Semaine du', u.parSemaine.slice().reverse(), function (l) { return esc(dateFr(l.semaine)); })
+      + table('Par provenance', 'Source / support / campagne / contenu', u.parProvenance, provenance)
+      + table('Par ville', 'Ville', u.parVille, function (l) { return l.ville ? esc(nomVille(l.ville)) : '<span class="discret">inconnue</span>'; })
+      + table('Par jour', 'Jour', u.parJour.slice().reverse(), function (l) { return esc(dateFr(l.jour)); });
+    $('ujours').onchange = function () { vueUsage(Number(this.value)); };
   }
 
   function vueStats() {

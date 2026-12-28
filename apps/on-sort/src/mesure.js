@@ -13,6 +13,7 @@
 // l'écran — si le réseau tombe, la mesure est perdue et l'app continue.
 
 import { WORKER_URL } from './config.js';
+import { horsCompteur } from './usage.js';
 
 /** @typedef {'ouverture'|'arrivee-lien'|'top'|'top-vide'|'garde'|'compte'|'localise'} Etape */
 
@@ -20,16 +21,17 @@ import { WORKER_URL } from './config.js';
  * Compte une étape d'usage. À appeler sans `await`.
  * @param {Etape} evt
  */
-export function mesurer(evt) {
+export async function mesurer(evt) {
   try {
-    fetch(`${WORKER_URL}/mesure`, {
+    if (await horsCompteur()) return;
+    await fetch(`${WORKER_URL}/mesure`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ evt }),
       // La mesure part même si la page se ferme dans la foulée (web).
       keepalive: true,
-    }).catch(() => {});
+    });
   } catch {
-    // fetch indisponible : tant pis, ce n'est qu'un compteur
+    // réseau coupé ou fetch indisponible : tant pis, ce n'est qu'un compteur
   }
 }

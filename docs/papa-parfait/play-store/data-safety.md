@@ -24,6 +24,7 @@ avant de valider le formulaire.
 | Âge de l'enfant (0-5), coordonnées de la ville choisie **ou** position arrondie, date, rayon | à chaque top affiché, **sans compte** | worker `on-sort-poc` `/top` (URL de requête) ; le worker transmet lat/lon à Open-Meteo pour la météo | `src/api.js`, `workers/on-sort/src/meteo.js` |
 | Position GPS arrondie au 0,01° | seulement après « Me localiser » (permission système) | idem `/top` | `src/position.js` |
 | Nom d'étape (ouverture, top, garde, compte…) — aucun identifiant | à l'usage | worker `/mesure` (compteur par jour) | `src/mesure.js` |
+| Étape, ville choisie (ou la plus proche), étiquettes `utm_*` du lien d'arrivée — aucun identifiant | à l'usage | worker `/usage` (totaux par jour, base D1, 25 mois) | `src/usage.js` |
 | Motif « Pas pour nous » + titre de la sortie, ville, date, âge, distance — aucun identifiant | geste de l'utilisateur | worker `/retour` | `src/retours.js` |
 | Identifiant aléatoire d'appareil (UUID tiré par l'app) + pilier voté | vote « Ça m'intéresse » sur un teaser | worker `/votes` | `src/votes.js` |
 | Nom de ville demandée, e-mail facultatif, département | « Demander ma ville » | Supabase `demandes_ville` (ou worker `/ville-demande`) | `src/compte-api.js` |
@@ -112,9 +113,9 @@ facultative, finalités.
 | **Autres actions** (sorties gardées synchronisées au compte) | Oui | Non | Non | Facultative | Fonctionnalités de l'app |
 | **Autre contenu généré par l'utilisateur** (nom de ville demandée) | Oui | Non | Non | Facultative | Fonctionnalités de l'app |
 
-- La mesure `/mesure` est un compteur sans identifiant. Elle pourrait passer
-  pour « anonymisée » et être omise ; on la déclare quand même, c'est la
-  lecture la plus sûre et elle ne coûte rien.
+- Les mesures `/mesure` et `/usage` sont des compteurs sans identifiant. Elles pourraient passer
+  pour « anonymisées » et être omises ; on les déclare quand même, c'est la
+  lecture la plus sûre et elles ne coûtent rien.
 
 ### Identifiants de l'appareil ou autres
 

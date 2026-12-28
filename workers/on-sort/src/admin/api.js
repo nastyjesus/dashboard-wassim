@@ -10,6 +10,7 @@
 //   GET  /admin/api/journal    les dernières modifications, annulables
 //   GET  /admin/api/stats      usage (?jours=30), votes, villes demandées,
 //                              retours « pas pour nous »
+//   GET  /admin/api/usage      compteur par jour, semaine, ville et provenance (?jours=30)
 //   GET  /admin/api/cirques    état des tournées de cirques (dernière lecture)
 //   POST /admin/api/cirques    relit les sites des cirques tout de suite
 //   GET  /admin/api/propositions   propositions des organisateurs (en attente d'abord)
@@ -38,6 +39,7 @@ import { listerPropositions, deciderProposition } from '../propositions.js';
 import { lireProspection, majLieu } from './prospection.js';
 import { listerConcours, agirConcours, csvParticipants } from '../concours.js';
 import { releverVeille, lireVeille } from '../veille.js';
+import { lireUsage } from '../usage.js';
 
 /** Comparaison à temps constant : la durée ne trahit pas la longueur commune. */
 function memeSecret(a, b) {
@@ -182,6 +184,18 @@ export async function routeAdmin(request, env, url, path, deps) {
       deps.listerRetours ? deps.listerRetours(env) : { total: 0, parMotif: {}, recents: [] },
     ]);
     return rep({ mesures, votes, villesDemandees, retours });
+  }
+
+  if (path === '/admin/api/usage' && request.method === 'GET') {
+    if (!env.USAGE) return rep({ error: 'usage_absent', message: 'La base du compteur n’est pas branchée.' }, 503);
+    const demandes = Number.parseInt(url.searchParams.get('jours') || '30', 10);
+    const jours = Math.min(Math.max(Number.isFinite(demandes) ? demandes : 30, 1), 366);
+    try {
+      return rep(await lireUsage(env, jours));
+    } catch (e) {
+      console.error('compteur, lecture :', e.message || e);
+      return rep({ error: 'usage_panne', message: 'Le compteur ne répond pas. L’app, elle, fonctionne.' }, 503);
+    }
   }
 
   return rep({ error: 'not_found' }, 404);

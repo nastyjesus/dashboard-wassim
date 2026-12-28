@@ -59,6 +59,22 @@ jobs:
           sed -i "s/^id = \"REPLACE_WITH_KV_NAMESPACE_ID\"/id = \"$id\"/" wrangler.toml
           grep -A1 'binding = "VOTES"' wrangler.toml
 
+      # Compteur d'usage : crée la base D1 gratuite si besoin, injecte son id et
+      # applique le schéma. En cas d'échec, le worker part sans compteur.
+      - name: Ensure usage D1 database (optional)
+        run: |
+          get_id() {
+            npx wrangler d1 list --json 2>/dev/null \
+              | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{const a=d.indexOf('[');const b=d.lastIndexOf(']');let l=[];try{l=JSON.parse(d.slice(a,b+1))}catch{};const n=l.find(x=>x.name==='papa-parfait-usage');process.stdout.write(n?(n.uuid||n.id||''):'')})"
+          }
+          id=$(get_id || true)
+          if [ -z "$id" ]; then npx wrangler d1 create papa-parfait-usage || true; id=$(get_id || true); fi
+          if [ -n "$id" ]; then sed -i "s/REPLACE_WITH_USAGE_D1_ID/$id/" wrangler.toml; fi
+          if [ -z "$id" ] || ! npx wrangler d1 execute papa-parfait-usage --remote --yes --file=schema-usage.sql; then
+            echo "::warning::Base du compteur indisponible : worker déployé sans compteur"
+            sed -i '/^\[\[d1_databases\]\]/,/^database_id/d' wrangler.toml
+          fi
+
       - name: Set MOCK_MODE
         env:
           MODE: ${{ inputs.mock-mode || 'false' }}

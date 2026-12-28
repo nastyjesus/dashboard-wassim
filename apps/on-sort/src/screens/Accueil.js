@@ -19,6 +19,7 @@ import {
 import { lireEcartees, ecarter, reprendre, cleEcartee } from '../retours.js';
 import { cleFavori } from '../favoris.js';
 import { mesurer } from '../mesure.js';
+import { compterUsage } from '../usage.js';
 import { localiser } from '../position.js';
 
 // L'accueil n'attend pas un GPS lent : passé ce délai, on part de la ville.
@@ -125,11 +126,14 @@ export function Accueil({
     .filter((ev) => ev && ev.titre)
     .filter((ev) => !clesEcartees.has(cleEcartee(ev)))
     .slice(0, 5);
+  const topVisible = !chargement && !erreur && top.length > 0;
+  useEffect(() => { if (topVisible) compterUsage('top_affiche', villeRepere.id); }, [topVisible, villeRepere.id]);
   const rayonSuivant = RAYONS_KM.find((r) => r > rayonKm);
   const reglerRayon = (r) => { if (r !== rayonKm && onReglerProfil) onReglerProfil({ rayon: r }); };
   const clesGardees = new Set(favoris.map(cleFavori));
   const estGardee = (ev) => clesGardees.has(cleFavori(ev));
-  const garder = onGarder ? (ev) => onGarder(ev, dateISO) : undefined;
+  const garder = onGarder ? (ev) => onGarder(ev, dateISO, villeRepere.id) : undefined;
+  const ouvrirDetail = (ev) => onOuvrirDetail({ ...ev, villeId: villeRepere.id });
 
   // Repli : plutôt qu'une page vide, les villes ouvertes les plus proches.
   // En mode position, la ville du profil n'est pas une « voisine » : y aller
@@ -245,7 +249,7 @@ export function Accueil({
             gardee={estGardee(top[0])}
             onGarder={garder && (() => garder(top[0]))}
             onEcarter={(motif) => ecarterSortie(top[0], motif)}
-            onPress={() => onOuvrirDetail(top[0])}
+            onPress={() => ouvrirDetail(top[0])}
           />
           {top.length > 1 && <Section>Le reste du top</Section>}
           {top.slice(1).map((ev, i) => (
@@ -256,7 +260,7 @@ export function Accueil({
               gardee={estGardee(ev)}
               onGarder={garder && (() => garder(ev))}
               onEcarter={(motif) => ecarterSortie(ev, motif)}
-              onPress={() => onOuvrirDetail(ev)}
+              onPress={() => ouvrirDetail(ev)}
             />
           ))}
           {top.length < 3 && (
@@ -302,7 +306,7 @@ export function Accueil({
               rang={i + 1}
               gardee
               onGarder={garder && (() => garder(ev))}
-              onPress={() => onOuvrirDetail(ev)}
+              onPress={() => ouvrirDetail(ev)}
             />
           ))}
         </>

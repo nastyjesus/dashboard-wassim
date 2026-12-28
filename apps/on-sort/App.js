@@ -8,7 +8,7 @@
 // retrouver ailleurs) — voir docs/papa-parfait/decisions.md.
 
 import { useEffect, useState } from 'react';
-import { View, StyleSheet } from 'react-native';
+import { Pressable, Text, View, StyleSheet } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import { useFonts } from 'expo-font';
@@ -25,6 +25,7 @@ import { sessionCourante, enregistrerProfil } from './src/compte-api.js';
 import { synchroniserFavoris } from './src/favoris.js';
 import { profilDepuisLien, nettoyerLien } from './src/lien.js';
 import { mesurer } from './src/mesure.js';
+import { demarrerUsage, compterUsage } from './src/usage.js';
 import { Demarrage } from './src/screens/Demarrage.js';
 import { Compte } from './src/screens/Compte.js';
 import { Sorties } from './src/screens/Sorties.js';
@@ -44,6 +45,7 @@ export default function App() {
   const [edition, setEdition] = useState(false); // démarrage rouvert depuis Sorties
   const [motifCompte, setMotifCompte] = useState(null); // écran compte ouvert, et pourquoi
   const [onglet, setOnglet] = useState('sorties');
+  const [choixCompteur, setChoixCompteur] = useState(null); // lien ?compteur=non|oui ouvert
 
   const [policesPretes] = useFonts({
     SairaCondensed_700Bold,
@@ -62,10 +64,12 @@ export default function App() {
   useEffect(() => {
     let vivant = true;
     (async () => {
+      demarrerUsage().then(({ choix }) => { if (vivant && choix) setChoixCompteur(choix); });
       mesurer('ouverture');
 
       const lien = profilDepuisLien();
       if (lien) {
+        compterUsage('app_ouverte', lien.villeId);
         mesurer('arrivee-lien'); // le site a envoyé droit au résultat
         nettoyerLien();
         await ecrireProfil(lien);
@@ -75,11 +79,13 @@ export default function App() {
 
       const local = await lireProfil();
       if (local) {
+        compterUsage('app_ouverte', local.villeId);
         if (vivant) { setProfil(local); setPret(true); }
         return;
       }
 
       const s = await sessionCourante();
+      compterUsage('app_ouverte', s?.profil?.villeId);
       if (!vivant) return;
       if (s?.profil) {
         setProfil(s.profil);
@@ -111,7 +117,7 @@ export default function App() {
     // Compte déjà là (retour de Google) : le profil monte aussi en base. Sinon
     // il n'y a rien à faire — le local suffit à faire tourner l'app.
     if (session) {
-      await enregistrerProfil(p);
+      if (await enregistrerProfil(p)) compterUsage('compte_cree', p.villeId); // premier passage par Google
       setSession(null);
       synchroniserFavoris().catch(() => {});
     }
@@ -173,6 +179,13 @@ export default function App() {
         {onglet === 'moi' && (PILIERS_ACTIFS.moi ? <Moi /> : <Teaser pilier="moi" />)}
         {onglet === 'tribu' && (PILIERS_ACTIFS.tribu ? <Tribu profil={profil} /> : <Teaser pilier="tribu" />)}
       </View>
+      {!!choixCompteur && (
+        <Pressable style={styles.avis} onPress={() => setChoixCompteur(null)} accessibilityRole="button">
+          <Text style={styles.avisTexte}>
+            {choixCompteur === 'non' ? 'Tes visites ne sont plus comptées sur cet appareil.' : 'Tes visites sont à nouveau comptées sur cet appareil.'} OK
+          </Text>
+        </Pressable>
+      )}
       <BarreOnglets actif={onglet} onChange={setOnglet} />
     </View>
   );
@@ -181,4 +194,6 @@ export default function App() {
 const styles = StyleSheet.create({
   racine: { flex: 1, backgroundColor: couleurs.fond },
   corps: { flex: 1 },
+  avis: { padding: 14, backgroundColor: couleurs.encre },
+  avisTexte: { color: couleurs.fond, fontFamily: 'IBMPlexSans_600SemiBold', textAlign: 'center' },
 });

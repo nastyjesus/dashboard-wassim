@@ -38,6 +38,8 @@ MOCK_MODE = "false"
 # CORS ouvert : l'API ne sert que des données publiques (open data) et
 # l'app web Expo peut tourner sur n'importe quelle origine.
 ALLOWED_ORIGINS = "*"
+# Seule page web dont les événements entrent dans le compteur (POST /usage).
+ORIGINES_USAGE = "https://papa-parfait-web.loumiwassim.workers.dev"
 
 # KV : votes « Ça m'intéresse » des piliers en teaser (Couple/Moi/Tribu).
 # Une clé par appareil et par pilier (idempotent) ; le comptage liste par
@@ -45,6 +47,14 @@ ALLOWED_ORIGINS = "*"
 [[kv_namespaces]]
 binding = "VOTES"
 id = "53f9f68cbc5b43f2a2d2072216565d3e"
+
+# D1 : compteur d'usage (src/usage.js, schema-usage.sql). Le workflow crée la
+# base et injecte l'id. S'il n'y arrive pas, il retire ce bloc : le worker part
+# sans compteur et l'app marche pareil.
+[[d1_databases]]
+binding = "USAGE"
+database_name = "papa-parfait-usage"
+database_id = "REPLACE_WITH_USAGE_D1_ID"
 
 # Alerte du week-end : vendredi 15 h UTC, soit 17 h en heure d'été et 16 h en
 # heure d'hiver. On vise la fin d'après-midi du vendredi, le moment où un papa

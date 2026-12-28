@@ -7,9 +7,10 @@ import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Accueil } from './Accueil.js';
 import { Detail } from './Detail.js';
-import { lireFavoris, basculerFavori, estGardee } from '../favoris.js';
+import { lireFavoris, basculerFavori, cleFavori, estGardee } from '../favoris.js';
 import { lireDrapeau, ecrireDrapeau } from '../storage.js';
 import { mesurer } from '../mesure.js';
+import { compterUsage } from '../usage.js';
 
 const DRAPEAU_INVITE = 'inviteCompteVue';
 
@@ -20,10 +21,13 @@ export function Sorties({ profil, aCompte, onModifierProfil, onReglerProfil, onD
 
   useEffect(() => { lireFavoris().then(setFavoris); }, []);
 
-  const garder = async (ev, dateISO) => {
+  const garder = async (ev, dateISO, villeId = profil.villeId) => {
     const { liste, gardee } = await basculerFavori(ev, dateISO);
     setFavoris(liste);
-    if (gardee) mesurer('garde');
+    if (gardee) {
+      mesurer('garde');
+      compterUsage('sortie_gardee', villeId, cleFavori(ev));
+    }
     // L'invitation au compte ne s'ouvre qu'après un vrai geste de conservation,
     // une seule fois, et sans bloquer quoi que ce soit.
     if (gardee && !aCompte && !(await lireDrapeau(DRAPEAU_INVITE))) setInvite(true);
@@ -49,7 +53,7 @@ export function Sorties({ profil, aCompte, onModifierProfil, onReglerProfil, onD
         <Detail
           ev={detail}
           gardee={estGardee(favoris, detail)}
-          onGarder={() => garder(detail, detail.dateISO)}
+          onGarder={() => garder(detail, detail.dateISO, detail.villeId)}
           onRetour={() => setDetail(null)}
         />
       )}

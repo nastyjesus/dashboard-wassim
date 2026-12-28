@@ -12,6 +12,7 @@ import * as WebBrowser from 'expo-web-browser';
 import * as Linking from 'expo-linking';
 import { supabase, supabaseConfigure } from './supabase.js';
 import { WORKER_URL } from './config.js';
+import { compterUsage } from './usage.js';
 
 /** Profil applicatif à partir d'une ligne `profils` et du compte Auth. */
 function profilDepuis(ligne, user) {
@@ -116,6 +117,8 @@ export async function creerCompte({ prenom, email, password, age, villeId, code,
     } else {
       user = data.user;
       sessionActive = Boolean(data.session);
+      // Sans identité, Supabase signale en silence un e-mail déjà inscrit.
+      if (user?.identities?.length) compterUsage('compte_cree', villeId);
     }
   } else {
     compte.email = user.email || compte.email;
